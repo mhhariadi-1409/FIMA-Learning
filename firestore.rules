@@ -1,0 +1,739 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedSuperAdmin() {
+      return isEmailVerified() && request.auth.token.email == 'mhhariadi@gmail.com';
+    }
+
+    function isSuperAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email == 'mhhariadi@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'superadmin')
+      );
+    }
+
+    function isGuruOrSuperAdmin() {
+      return isSuperAdmin() || (
+        isEmailVerified() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'guru' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher'
+        )
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCountryCode(code) {
+      return code is string && code.size() == 2 && code.matches('^[A-Z]{2}$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isNonPrivilegedRole(r) {
+      return r == 'pengguna' || r == 'peserta_didik' || r == 'student';
+    }
+
+    function isValidUserRole(r) {
+      return isNonPrivilegedRole(r) || r == 'guru' || r == 'teacher' || r == 'superadmin';
+    }
+
+    function isValidLikertScore(val) {
+      return val is int && val >= 1 && val <= 5;
+    }
+
+    function isValidDimensionAvg(val) {
+      return val is number && val >= 1 && val <= 5;
+    }
+
+    function isValidPageCount(val) {
+      return val is int && val >= 0 && val <= 100000000;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidStudentProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'role', 'xp', 'level', 'streakDays',
+          'quizzesCompleted', 'avgScore', 'earnedBadges', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'role', 'roleRequest', 'classLevel', 'schoolOrInstitution',
+          'xp', 'level', 'streakDays', 'lastStudyDate', 'quizzesCompleted', 'avgScore',
+          'earnedBadges', 'simulationsExplored', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && isValidId(data.uid)
+        && isValidString(data.displayName, 1, 80)
+        && (!('email' in data) || isValidString(data.email, 0, 160))
+        && isValidUserRole(data.role)
+        && (!('roleRequest' in data) || data.roleRequest == 'none' || data.roleRequest == 'guru')
+        && (!('classLevel' in data) || isValidString(data.classLevel, 0, 32))
+        && (!('schoolOrInstitution' in data) || isValidString(data.schoolOrInstitution, 0, 120))
+        && data.xp is int && data.xp >= 0 && data.xp <= 1000000
+        && data.level is int && data.level >= 1 && data.level <= 200
+        && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650
+        && (!('lastStudyDate' in data) || isValidString(data.lastStudyDate, 0, 16))
+        && data.quizzesCompleted is int && data.quizzesCompleted >= 0 && data.quizzesCompleted <= 100000
+        && data.avgScore is number && data.avgScore >= 0 && data.avgScore <= 100
+        && data.earnedBadges is list && data.earnedBadges.size() <= 20
+        && (data.earnedBadges.size() == 0 || isValidString(data.earnedBadges[0], 1, 64))
+        && (!('simulationsExplored' in data) || (
+          data.simulationsExplored is list
+          && data.simulationsExplored.size() <= 10
+          && (data.simulationsExplored.size() == 0 || isValidString(data.simulationsExplored[0], 1, 64))
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuizAttempt(data, userId, attemptId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'topicId', 'subject', 'mode', 'score',
+          'correctCount', 'totalQuestions', 'xpEarned', 'durationSeconds',
+          'weakSubtopics', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'topicId', 'subject', 'mode', 'score',
+          'correctCount', 'totalQuestions', 'xpEarned', 'durationSeconds',
+          'weakSubtopics', 'createdAt'
+        ])
+        && data.id == attemptId
+        && isValidId(data.id)
+        && data.userId == userId
+        && isValidId(data.userId)
+        && isValidId(data.topicId) && data.topicId.size() <= 64
+        && (data.subject == 'matematika' || data.subject == 'fisika')
+        && (data.mode == 'latihan' || data.mode == 'kuis' || data.mode == 'asesmen')
+        && data.score is int && data.score >= 0 && data.score <= 100
+        && data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 100
+        && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= data.totalQuestions
+        && data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 5000
+        && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400
+        && data.weakSubtopics is list && data.weakSubtopics.size() <= 10
+        && (data.weakSubtopics.size() == 0 || isValidString(data.weakSubtopics[0], 1, 100))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTopicMastery(data, userId, topicId) {
+      return data.keys().hasAll([
+          'topicId', 'userId', 'subject', 'masteryPercent',
+          'attemptsCount', 'lastScore', 'status', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'topicId', 'userId', 'subject', 'masteryPercent',
+          'attemptsCount', 'lastScore', 'status', 'updatedAt'
+        ])
+        && data.topicId == topicId
+        && isValidId(data.topicId) && data.topicId.size() <= 64
+        && data.userId == userId
+        && isValidId(data.userId)
+        && (data.subject == 'matematika' || data.subject == 'fisika')
+        && data.masteryPercent is int && data.masteryPercent >= 0 && data.masteryPercent <= 100
+        && data.attemptsCount is int && data.attemptsCount >= 0 && data.attemptsCount <= 10000
+        && data.lastScore is int && data.lastScore >= 0 && data.lastScore <= 100
+        && (data.status == 'dasar' || data.status == 'berkembang' || data.status == 'mahir')
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'xp', 'level', 'streakDays',
+          'badgeCount', 'avgScore', 'quizzesCompleted', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'xp', 'level', 'streakDays',
+          'badgeCount', 'avgScore', 'quizzesCompleted', 'updatedAt'
+        ])
+        && data.userId == userId
+        && isValidId(data.userId)
+        && isValidString(data.displayName, 1, 80)
+        && data.xp is int && data.xp >= 0 && data.xp <= 1000000
+        && data.level is int && data.level >= 1 && data.level <= 200
+        && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650
+        && data.badgeCount is int && data.badgeCount >= 0 && data.badgeCount <= 20
+        && data.avgScore is number && data.avgScore >= 0 && data.avgScore <= 100
+        && data.quizzesCompleted is int && data.quizzesCompleted >= 0 && data.quizzesCompleted <= 100000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMaterialReview(data, reviewId) {
+      return data.keys().hasAll([
+          'id', 'topicId', 'topicTitle', 'authorUid', 'authorName', 'authorRole',
+          'curriculumAlignmentScore', 'clarityScore', 'solutionStepsScore',
+          'verdict', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'topicId', 'topicTitle', 'authorUid', 'authorName', 'authorRole',
+          'curriculumAlignmentScore', 'clarityScore', 'solutionStepsScore',
+          'verdict', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.id == reviewId
+        && isValidId(data.id)
+        && isValidId(data.topicId) && data.topicId.size() <= 64
+        && isValidString(data.topicTitle, 1, 140)
+        && isValidId(data.authorUid)
+        && isValidString(data.authorName, 1, 80)
+        && (data.authorRole == 'guru' || data.authorRole == 'superadmin')
+        && data.curriculumAlignmentScore is int && data.curriculumAlignmentScore >= 1 && data.curriculumAlignmentScore <= 5
+        && data.clarityScore is int && data.clarityScore >= 1 && data.clarityScore <= 5
+        && data.solutionStepsScore is int && data.solutionStepsScore >= 1 && data.solutionStepsScore <= 5
+        && (data.verdict == 'sangat_sesuai' || data.verdict == 'sesuai' || data.verdict == 'perlu_revisi')
+        && isValidString(data.notes, 1, 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEsurveyItemMap(m) {
+      return m is map
+        && m.keys().hasAll([
+          'pk1', 'pk2', 'pk3',
+          'bk1', 'bk2', 'bk3',
+          'kr1', 'kr2', 'kr3',
+          'ln1', 'ln2', 'ln3',
+          'ls1', 'ls2', 'ls3'
+        ])
+        && m.keys().hasOnly([
+          'pk1', 'pk2', 'pk3',
+          'bk1', 'bk2', 'bk3',
+          'kr1', 'kr2', 'kr3',
+          'ln1', 'ln2', 'ln3',
+          'ls1', 'ls2', 'ls3'
+        ])
+        && isValidLikertScore(m.pk1) && isValidLikertScore(m.pk2) && isValidLikertScore(m.pk3)
+        && isValidLikertScore(m.bk1) && isValidLikertScore(m.bk2) && isValidLikertScore(m.bk3)
+        && isValidLikertScore(m.kr1) && isValidLikertScore(m.kr2) && isValidLikertScore(m.kr3)
+        && isValidLikertScore(m.ln1) && isValidLikertScore(m.ln2) && isValidLikertScore(m.ln3)
+        && isValidLikertScore(m.ls1) && isValidLikertScore(m.ls2) && isValidLikertScore(m.ls3);
+    }
+
+    function isValidEsurveyDimensionMap(d) {
+      return d is map
+        && d.keys().hasAll([
+          'pemahamanKonsep', 'berpikirKritis', 'berpikirKreatif',
+          'literasiNumerasi', 'literasiSains'
+        ])
+        && d.keys().hasOnly([
+          'pemahamanKonsep', 'berpikirKritis', 'berpikirKreatif',
+          'literasiNumerasi', 'literasiSains'
+        ])
+        && isValidDimensionAvg(d.pemahamanKonsep)
+        && isValidDimensionAvg(d.berpikirKritis)
+        && isValidDimensionAvg(d.berpikirKreatif)
+        && isValidDimensionAvg(d.literasiNumerasi)
+        && isValidDimensionAvg(d.literasiSains);
+    }
+
+    function isValidEsurveyLearningStats(s) {
+      return s is map
+        && s.keys().hasAll([
+          'avgScore', 'mathAvgScore', 'physicsAvgScore', 'quizzesCompleted',
+          'xp', 'level', 'streakDays', 'masteredTopicsCount',
+          'simulationsExploredCount', 'totalStudyMinutes'
+        ])
+        && s.keys().hasOnly([
+          'avgScore', 'mathAvgScore', 'physicsAvgScore', 'quizzesCompleted',
+          'xp', 'level', 'streakDays', 'masteredTopicsCount',
+          'simulationsExploredCount', 'totalStudyMinutes'
+        ])
+        && s.avgScore is number && s.avgScore >= 0 && s.avgScore <= 100
+        && s.mathAvgScore is number && s.mathAvgScore >= 0 && s.mathAvgScore <= 100
+        && s.physicsAvgScore is number && s.physicsAvgScore >= 0 && s.physicsAvgScore <= 100
+        && s.quizzesCompleted is int && s.quizzesCompleted >= 0 && s.quizzesCompleted <= 100000
+        && s.xp is int && s.xp >= 0 && s.xp <= 1000000
+        && s.level is int && s.level >= 1 && s.level <= 200
+        && s.streakDays is int && s.streakDays >= 0 && s.streakDays <= 3650
+        && s.masteredTopicsCount is int && s.masteredTopicsCount >= 0 && s.masteredTopicsCount <= 100
+        && s.simulationsExploredCount is int && s.simulationsExploredCount >= 0 && s.simulationsExploredCount <= 50
+        && s.totalStudyMinutes is int && s.totalStudyMinutes >= 0 && s.totalStudyMinutes <= 100000;
+    }
+
+    function isValidEsurveyResponse(data, responseId) {
+      return data.keys().hasAll([
+          'id', 'studyCase', 'respondentClass', 'gender', 'holidayStudyFrequency',
+          'itemScores', 'dimensionScores', 'overallScore',
+          'learningStats', 'holidayFeedback', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'studyCase', 'respondentClass', 'gender', 'holidayStudyFrequency',
+          'itemScores', 'dimensionScores', 'overallScore',
+          'learningStats', 'holidayFeedback', 'createdAt'
+        ])
+        && data.id == responseId
+        && isValidId(data.id)
+        && data.studyCase == 'ponpes_arrobbani_wanasaba'
+        && isValidString(data.respondentClass, 1, 32)
+        && (
+          data.respondentClass == 'SD / Persiapan' ||
+          data.respondentClass == 'Kelas VII' ||
+          data.respondentClass == 'Kelas VIII' ||
+          data.respondentClass == 'Kelas IX'
+        )
+        && isValidString(data.gender, 1, 16)
+        && (data.gender == 'Laki-laki' || data.gender == 'Perempuan')
+        && isValidString(data.holidayStudyFrequency, 1, 24)
+        && (
+          data.holidayStudyFrequency == '1-2 hari' ||
+          data.holidayStudyFrequency == '3-5 hari' ||
+          data.holidayStudyFrequency == '6-10 hari' ||
+          data.holidayStudyFrequency == '>10 hari'
+        )
+        && isValidEsurveyItemMap(data.itemScores)
+        && isValidEsurveyDimensionMap(data.dimensionScores)
+        && isValidDimensionAvg(data.overallScore)
+        && isValidEsurveyLearningStats(data.learningStats)
+        && isValidString(data.holidayFeedback, 0, 500)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDonationConfig(data) {
+      return data.keys().hasAll([
+          'ovoAccountName', 'ovoNumber', 'updatedByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ovoAccountName', 'ovoNumber', 'ovoQrDataUrl', 'updatedByUid', 'updatedAt'
+        ])
+        && isValidString(data.ovoAccountName, 1, 80)
+        && isValidString(data.ovoNumber, 1, 60)
+        && (!('ovoQrDataUrl' in data) || data.ovoQrDataUrl == null || (
+          data.ovoQrDataUrl is string &&
+          data.ovoQrDataUrl.size() <= 350000
+        ))
+        && isValidId(data.updatedByUid)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuickRegistration(data, regId) {
+      return data.keys().hasAll([
+          'id', 'displayName', 'classLevel', 'schoolOrInstitution', 'role', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'displayName', 'classLevel', 'schoolOrInstitution', 'role', 'createdAt'
+        ])
+        && data.id == regId
+        && isValidId(data.id)
+        && isValidString(data.displayName, 2, 80)
+        && isValidString(data.classLevel, 1, 32)
+        && (
+          data.classLevel == 'Pengantar SD' ||
+          data.classLevel == 'Kelas VII' ||
+          data.classLevel == 'Kelas VIII' ||
+          data.classLevel == 'Kelas IX' ||
+          data.classLevel == 'Umum / Lainnya'
+        )
+        && isValidString(data.schoolOrInstitution, 2, 120)
+        && (data.role == 'peserta_didik' || data.role == 'pengguna')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidParticipantAccount(data, accountId) {
+      return data.keys().hasAll([
+          'id', 'accessCode', 'displayName', 'classLevel', 'schoolOrInstitution',
+          'role', 'isActive', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'accessCode', 'displayName', 'classLevel', 'schoolOrInstitution',
+          'role', 'isActive', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.id == accountId
+        && data.accessCode == accountId
+        && isValidId(data.id)
+        && data.id.size() >= 4
+        && data.id.size() <= 32
+        && isValidString(data.displayName, 2, 80)
+        && isValidString(data.classLevel, 1, 32)
+        && (
+          data.classLevel == 'Pengantar SD' ||
+          data.classLevel == 'Kelas VII' ||
+          data.classLevel == 'Kelas VIII' ||
+          data.classLevel == 'Kelas IX' ||
+          data.classLevel == 'Umum / Lainnya'
+        )
+        && isValidString(data.schoolOrInstitution, 2, 120)
+        && (data.role == 'peserta_didik' || data.role == 'pengguna')
+        && data.isActive is bool
+        && isValidId(data.createdByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGreetingBanner(data, bannerId) {
+      return data.keys().hasAll([
+          'id', 'title', 'message', 'categoryLabel', 'imageUrl',
+          'isActive', 'displayOrder', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'message', 'categoryLabel', 'imageUrl',
+          'isActive', 'displayOrder', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.id == bannerId
+        && isValidId(data.id)
+        && data.id.size() <= 64
+        && isValidString(data.title, 2, 100)
+        && isValidString(data.message, 2, 260)
+        && isValidString(data.categoryLabel, 1, 40)
+        && isValidString(data.imageUrl, 1, 350000)
+        && data.isActive is bool
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999
+        && isValidId(data.createdByUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPageViewsMap(pv) {
+      return pv is map
+        && pv.keys().hasOnly([
+          'beranda', 'materi', 'relasi', 'simulasi', 'analitik', 'peringkat',
+          'esurvey', 'glosarium', 'donasi', 'login', 'pengguna', 'superadmin'
+        ])
+        && (!('beranda' in pv) || isValidPageCount(pv.beranda))
+        && (!('materi' in pv) || isValidPageCount(pv.materi))
+        && (!('relasi' in pv) || isValidPageCount(pv.relasi))
+        && (!('simulasi' in pv) || isValidPageCount(pv.simulasi))
+        && (!('analitik' in pv) || isValidPageCount(pv.analitik))
+        && (!('peringkat' in pv) || isValidPageCount(pv.peringkat))
+        && (!('esurvey' in pv) || isValidPageCount(pv.esurvey))
+        && (!('glosarium' in pv) || isValidPageCount(pv.glosarium))
+        && (!('donasi' in pv) || isValidPageCount(pv.donasi))
+        && (!('login' in pv) || isValidPageCount(pv.login))
+        && (!('pengguna' in pv) || isValidPageCount(pv.pengguna))
+        && (!('superadmin' in pv) || isValidPageCount(pv.superadmin));
+    }
+
+    function isValidVisitorCountryStat(data, countryCode) {
+      return data.keys().hasAll([
+          'countryCode', 'countryName', 'totalVisits', 'pageViews', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'countryCode', 'countryName', 'totalVisits', 'pageViews', 'updatedAt'
+        ])
+        && data.countryCode == countryCode
+        && isValidCountryCode(data.countryCode)
+        && isValidString(data.countryName, 2, 80)
+        && isValidPageCount(data.totalVisits)
+        && isValidPageViewsMap(data.pageViews)
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /admins/{adminId} {
+      allow get: if isEmailVerified() && isOwner(adminId);
+      allow list, write: if false;
+    }
+
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'donation';
+      allow list, delete: if false;
+
+      allow create: if isValidId(configId)
+        && configId == 'donation'
+        && isSuperAdmin()
+        && isValidDonationConfig(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(configId)
+        && configId == 'donation'
+        && isSuperAdmin()
+        && isValidDonationConfig(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ovoAccountName', 'ovoNumber', 'ovoQrDataUrl', 'updatedByUid', 'updatedAt'
+        ]);
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isSuperAdmin());
+      allow list: if isSuperAdmin();
+
+      allow create: if isEmailVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidStudentProfile(incoming(), userId)
+        && (isNonPrivilegedRole(incoming().role) || (incoming().role == 'superadmin' && isBootstrappedSuperAdmin()))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isEmailVerified()
+        && isValidId(userId)
+        && (isOwner(userId) || isSuperAdmin())
+        && isValidStudentProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'email', 'role', 'roleRequest', 'classLevel', 'schoolOrInstitution',
+            'xp', 'level', 'streakDays', 'lastStudyDate', 'quizzesCompleted',
+            'avgScore', 'earnedBadges', 'simulationsExplored', 'updatedAt'
+          ])) ||
+          (
+            isOwner(userId) &&
+            (
+              incoming().role == existing().role ||
+              (isNonPrivilegedRole(incoming().role) && isNonPrivilegedRole(existing().role))
+            ) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'email', 'role', 'roleRequest', 'classLevel', 'schoolOrInstitution',
+              'xp', 'level', 'streakDays', 'lastStudyDate', 'quizzesCompleted',
+              'avgScore', 'earnedBadges', 'simulationsExplored', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+
+      match /attempts/{attemptId} {
+        allow get: if isValidId(userId) && isValidId(attemptId) && (isOwner(userId) || isSuperAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isSuperAdmin());
+
+        allow create: if isEmailVerified()
+          && isValidId(userId)
+          && isValidId(attemptId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidQuizAttempt(incoming(), userId, attemptId)
+          && incoming().createdAt == request.time;
+
+        allow update, delete: if false;
+      }
+
+      match /topicMastery/{topicId} {
+        allow get: if isValidId(userId) && isValidId(topicId) && (isOwner(userId) || isSuperAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isSuperAdmin());
+
+        allow create: if isEmailVerified()
+          && isValidId(userId)
+          && isValidId(topicId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidTopicMastery(incoming(), userId, topicId)
+          && incoming().updatedAt == request.time;
+
+        allow update: if isEmailVerified()
+          && isValidId(userId)
+          && isValidId(topicId)
+          && isOwner(userId)
+          && isValidTopicMastery(incoming(), userId, topicId)
+          && incoming().userId == existing().userId
+          && incoming().topicId == existing().topicId
+          && incoming().subject == existing().subject
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'masteryPercent', 'attemptsCount', 'lastScore', 'status', 'updatedAt'
+          ]);
+
+        allow delete: if false;
+      }
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if resource.data.xp >= 0;
+
+      allow create: if isEmailVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isEmailVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'xp', 'level', 'streakDays',
+          'badgeCount', 'avgScore', 'quizzesCompleted', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    match /materialReviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if (
+        resource.data.verdict == 'sangat_sesuai' ||
+        resource.data.verdict == 'sesuai' ||
+        resource.data.verdict == 'perlu_revisi'
+      );
+
+      allow create: if isEmailVerified()
+        && isValidId(reviewId)
+        && isGuruOrSuperAdmin()
+        && isValidMaterialReview(incoming(), reviewId)
+        && incoming().authorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isEmailVerified()
+        && isValidId(reviewId)
+        && (isSuperAdmin() || (isGuruOrSuperAdmin() && existing().authorUid == request.auth.uid))
+        && isValidMaterialReview(incoming(), reviewId)
+        && incoming().id == existing().id
+        && incoming().topicId == existing().topicId
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'topicTitle', 'authorName', 'authorRole',
+          'curriculumAlignmentScore', 'clarityScore', 'solutionStepsScore',
+          'verdict', 'notes', 'updatedAt'
+        ]);
+
+      allow delete: if isEmailVerified() && isValidId(reviewId) && (
+        isSuperAdmin() ||
+        (isGuruOrSuperAdmin() && existing().authorUid == request.auth.uid)
+      );
+    }
+
+    // Anonymous E-Survey for Ponpes Ar-Robbani Wanasaba; read & delete strictly Superadmin-only
+    match /esurveyResponses/{responseId} {
+      allow get: if isValidId(responseId) && isSuperAdmin();
+      allow list: if isSuperAdmin() && resource.data.studyCase == 'ponpes_arrobbani_wanasaba';
+
+      allow create: if isValidId(responseId)
+        && isValidEsurveyResponse(incoming(), responseId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(responseId) && isSuperAdmin();
+    }
+
+    // Legacy quick registration archive; restricted strictly to Superadmin
+    match /quickRegistrations/{regId} {
+      allow get: if isValidId(regId) && isSuperAdmin();
+      allow list: if isSuperAdmin();
+
+      allow create: if isValidId(regId)
+        && isSuperAdmin()
+        && isValidQuickRegistration(incoming(), regId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(regId) && isSuperAdmin();
+    }
+
+    // Participant accounts created exclusively by Superadmin; lookup only by exact accessCode
+    match /participantAccounts/{accountId} {
+      allow get: if isValidId(accountId) && accountId.size() >= 4 && accountId.size() <= 32;
+      allow list: if isSuperAdmin();
+
+      allow create: if isValidId(accountId)
+        && accountId.size() >= 4
+        && accountId.size() <= 32
+        && isSuperAdmin()
+        && isValidParticipantAccount(incoming(), accountId)
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(accountId)
+        && accountId.size() >= 4
+        && accountId.size() <= 32
+        && isSuperAdmin()
+        && isValidParticipantAccount(incoming(), accountId)
+        && incoming().id == existing().id
+        && incoming().accessCode == existing().accessCode
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'classLevel', 'schoolOrInstitution', 'role', 'isActive', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(accountId) && isSuperAdmin();
+    }
+
+    // Greeting banners shown on the home screen; managed exclusively by Superadmin
+    match /greetingBanners/{bannerId} {
+      allow get: if isValidId(bannerId) && bannerId.size() <= 64 && (existing().isActive == true || isSuperAdmin());
+      allow list: if isSuperAdmin() || resource.data.isActive == true;
+
+      allow create: if isValidId(bannerId)
+        && bannerId.size() <= 64
+        && isSuperAdmin()
+        && isValidGreetingBanner(incoming(), bannerId)
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(bannerId)
+        && bannerId.size() <= 64
+        && isSuperAdmin()
+        && isValidGreetingBanner(incoming(), bannerId)
+        && incoming().id == existing().id
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'message', 'categoryLabel', 'imageUrl', 'isActive', 'displayOrder', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(bannerId) && isSuperAdmin();
+    }
+
+    // Privacy-safe website & page visit statistics aggregated by ISO country code
+    match /visitorCountryStats/{countryCode} {
+      allow get: if isValidCountryCode(countryCode);
+      allow list: if resource.data.totalVisits >= 0;
+
+      allow create: if isValidCountryCode(countryCode)
+        && isValidVisitorCountryStat(incoming(), countryCode)
+        && incoming().totalVisits >= 0
+        && incoming().totalVisits <= 5
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidCountryCode(countryCode)
+        && isValidVisitorCountryStat(incoming(), countryCode)
+        && incoming().countryCode == existing().countryCode
+        && incoming().totalVisits >= existing().totalVisits
+        && incoming().totalVisits <= existing().totalVisits + 5
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'countryName', 'totalVisits', 'pageViews', 'updatedAt'
+        ]);
+
+      allow delete: if isValidCountryCode(countryCode) && isSuperAdmin();
+    }
+  }
+}

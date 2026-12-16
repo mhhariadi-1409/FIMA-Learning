@@ -1,0 +1,727 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Profil pengguna multi-peran (pengguna, peserta_didik, guru, superadmin), statistik XP, lencana, dan ringkasan kemajuan belajar.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["pengguna", "peserta_didik", "guru", "superadmin", "student", "teacher"]
+        },
+        "roleRequest": {
+          "type": "string",
+          "enum": ["none", "guru"]
+        },
+        "classLevel": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "schoolOrInstitution": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "streakDays": {
+          "type": "integer"
+        },
+        "quizzesCompleted": {
+          "type": "integer"
+        },
+        "avgScore": {
+          "type": "number"
+        },
+        "earnedBadges": {
+          "type": "array"
+        },
+        "lastStudyDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "simulationsExplored": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "role",
+        "xp",
+        "level",
+        "streakDays",
+        "quizzesCompleted",
+        "avgScore",
+        "earnedBadges",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Riwayat latihan soal, kuis, atau asesmen siswa beserta skor dan subtopik yang perlu ditingkatkan.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topicId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["matematika", "fisika"]
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["latihan", "kuis", "asesmen"]
+        },
+        "score": {
+          "type": "integer"
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "totalQuestions": {
+          "type": "integer"
+        },
+        "xpEarned": {
+          "type": "integer"
+        },
+        "durationSeconds": {
+          "type": "integer"
+        },
+        "weakSubtopics": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "topicId",
+        "subject",
+        "mode",
+        "score",
+        "correctCount",
+        "totalQuestions",
+        "xpEarned",
+        "durationSeconds",
+        "weakSubtopics",
+        "createdAt"
+      ]
+    },
+    "TopicMastery": {
+      "title": "TopicMastery",
+      "description": "Tingkat pemahaman siswa per topik Matematika atau Fisika untuk rekomendasi belajar terpersonalisasi.",
+      "type": "object",
+      "properties": {
+        "topicId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["matematika", "fisika"]
+        },
+        "masteryPercent": {
+          "type": "integer"
+        },
+        "attemptsCount": {
+          "type": "integer"
+        },
+        "lastScore": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["dasar", "berkembang", "mahir"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "topicId",
+        "userId",
+        "subject",
+        "masteryPercent",
+        "attemptsCount",
+        "lastScore",
+        "status",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Entri papan peringkat publik tanpa PII untuk motivasi belajar.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "xp": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "streakDays": {
+          "type": "integer"
+        },
+        "badgeCount": {
+          "type": "integer"
+        },
+        "avgScore": {
+          "type": "number"
+        },
+        "quizzesCompleted": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "xp",
+        "level",
+        "streakDays",
+        "badgeCount",
+        "avgScore",
+        "quizzesCompleted",
+        "updatedAt"
+      ]
+    },
+    "MaterialReview": {
+      "title": "MaterialReview",
+      "description": "Penilaian kesesuaian materi, kejelasan konsep, dan keruntutan penyelesaian soal oleh akun Guru atau Superadmin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topicId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topicTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "authorRole": {
+          "type": "string",
+          "enum": ["guru", "superadmin"]
+        },
+        "curriculumAlignmentScore": {
+          "type": "integer"
+        },
+        "clarityScore": {
+          "type": "integer"
+        },
+        "solutionStepsScore": {
+          "type": "integer"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": ["sangat_sesuai", "sesuai", "perlu_revisi"]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "topicId",
+        "topicTitle",
+        "authorUid",
+        "authorName",
+        "authorRole",
+        "curriculumAlignmentScore",
+        "clarityScore",
+        "solutionStepsScore",
+        "verdict",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EsurveyResponse": {
+      "title": "EsurveyResponse",
+      "description": "Respon e-survey anonim studi kasus belajar waktu liburan santri Pondok Pesantren Ar-Robbani Wanasaba menggunakan website FIMA Learning beserta statistik belajar peserta didik.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studyCase": {
+          "type": "string",
+          "enum": ["ponpes_arrobbani_wanasaba"],
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "respondentClass": {
+          "type": "string",
+          "enum": ["SD / Persiapan", "Kelas VII", "Kelas VIII", "Kelas IX"],
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Laki-laki", "Perempuan"],
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "holidayStudyFrequency": {
+          "type": "string",
+          "enum": ["1-2 hari", "3-5 hari", "6-10 hari", ">10 hari"],
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "itemScores": {
+          "type": "object"
+        },
+        "dimensionScores": {
+          "type": "object"
+        },
+        "overallScore": {
+          "type": "number"
+        },
+        "learningStats": {
+          "type": "object"
+        },
+        "holidayFeedback": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studyCase",
+        "respondentClass",
+        "gender",
+        "holidayStudyFrequency",
+        "itemScores",
+        "dimensionScores",
+        "overallScore",
+        "learningStats",
+        "holidayFeedback",
+        "createdAt"
+      ]
+    },
+    "SiteDonationConfig": {
+      "title": "SiteDonationConfig",
+      "description": "Konfigurasi global halaman Donasi OVO / QRIS agar tampil sama pada seluruh akun dan perangkat.",
+      "type": "object",
+      "properties": {
+        "ovoAccountName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ovoNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "ovoQrDataUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ovoAccountName",
+        "ovoNumber",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "QuickRegistration": {
+      "title": "QuickRegistration",
+      "description": "Pendaftaran cepat terbuka bagi siapapun hanya dengan memasukkan nama lengkap, kelas, dan asal sekolah.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "classLevel": {
+          "type": "string",
+          "enum": ["Pengantar SD", "Kelas VII", "Kelas VIII", "Kelas IX", "Umum / Lainnya"],
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "schoolOrInstitution": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["peserta_didik", "pengguna"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "displayName",
+        "classLevel",
+        "schoolOrInstitution",
+        "role",
+        "createdAt"
+      ]
+    },
+    "ParticipantAccount": {
+      "title": "ParticipantAccount",
+      "description": "Akun peserta didik atau pengguna umum yang dibuat dan dikelola langsung oleh Superadmin menggunakan nama lengkap, kelas, sekolah, dan kode akses unik.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "accessCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "classLevel": {
+          "type": "string",
+          "enum": ["Pengantar SD", "Kelas VII", "Kelas VIII", "Kelas IX", "Umum / Lainnya"],
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "schoolOrInstitution": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["peserta_didik", "pengguna"]
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "accessCode",
+        "displayName",
+        "classLevel",
+        "schoolOrInstitution",
+        "role",
+        "isActive",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GreetingBanner": {
+      "title": "GreetingBanner",
+      "description": "Banner ucapan selamat bergambar yang bisa bergeser pada layar utama, ditambahkan dan dikelola oleh Superadmin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "message": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 260
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 350000
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "displayOrder": {
+          "type": "integer"
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "message",
+        "categoryLabel",
+        "imageUrl",
+        "isActive",
+        "displayOrder",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VisitorCountryStat": {
+      "title": "VisitorCountryStat",
+      "description": "Statistik agregat kunjungan website dan halaman (page) berdasarkan negara asal pengunjung tanpa menyimpan PII.",
+      "type": "object",
+      "properties": {
+        "countryCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 2,
+          "pattern": "^[A-Z]{2}$"
+        },
+        "countryName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "totalVisits": {
+          "type": "integer"
+        },
+        "pageViews": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "countryCode",
+        "countryName",
+        "totalVisits",
+        "pageViews",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/StudentProfile"
+      },
+      "description": "Profil pengguna multi-peran dan ringkasan progres belajar."
+    },
+    "/users/{userId}/attempts/{attemptId}": {
+      "schema": {
+        "$ref": "#/entities/QuizAttempt"
+      },
+      "description": "Riwayat hasil latihan, kuis, dan asesmen peserta didik."
+    },
+    "/users/{userId}/topicMastery/{topicId}": {
+      "schema": {
+        "$ref": "#/entities/TopicMastery"
+      },
+      "description": "Pemetaan penguasaan topik per peserta didik untuk analitik dan rekomendasi materi."
+    },
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Papan peringkat publik non-PII untuk gamifikasi belajar."
+    },
+    "/materialReviews/{reviewId}": {
+      "schema": {
+        "$ref": "#/entities/MaterialReview"
+      },
+      "description": "Penilaian kesesuaian materi kurikulum oleh akun Guru dan Superadmin."
+    },
+    "/esurveyResponses/{responseId}": {
+      "schema": {
+        "$ref": "#/entities/EsurveyResponse"
+      },
+      "description": "Respon e-survey anonim pembelajaran FIMA Learning waktu liburan di Pondok Pesantren Ar-Robbani Wanasaba; hanya dapat dibaca oleh Superadmin."
+    },
+    "/siteConfig/{configId}": {
+      "schema": {
+        "$ref": "#/entities/SiteDonationConfig"
+      },
+      "description": "Pengaturan tampilan publik global (seperti informasi rekening & QR Code Donasi OVO/QRIS) yang dibaca semua pengunjung dan hanya dapat diubah oleh Superadmin."
+    },
+    "/quickRegistrations/{regId}": {
+      "schema": {
+        "$ref": "#/entities/QuickRegistration"
+      },
+      "description": "Arsip pendaftaran cepat lama; dibaca dan dikelola oleh Superadmin."
+    },
+    "/participantAccounts/{accountId}": {
+      "schema": {
+        "$ref": "#/entities/ParticipantAccount"
+      },
+      "description": "Akun peserta yang dibuat oleh Superadmin dengan nama lengkap, kelas, sekolah, dan kode login unik."
+    },
+    "/greetingBanners/{bannerId}": {
+      "schema": {
+        "$ref": "#/entities/GreetingBanner"
+      },
+      "description": "Banner ucapan selamat bergambar untuk layar utama yang dikelola oleh Superadmin."
+    },
+    "/visitorCountryStats/{countryCode}": {
+      "schema": {
+        "$ref": "#/entities/VisitorCountryStat"
+      },
+      "description": "Statistik agregat kunjungan website dan page berdasarkan kode negara pengunjung."
+    }
+  }
+}

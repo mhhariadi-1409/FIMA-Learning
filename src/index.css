@@ -1,0 +1,347 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Fredoka', system-ui, sans-serif;
+    --font-sans: 'Nunito', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-math: 'Source Serif 4', Georgia, serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-math {
+    font-family: var(--font-math);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Dark mode optical compensation for clean night-study legibility */
+.dark body {
+  letter-spacing: 0.008em;
+}
+
+/* Textbook math typesetting polish */
+.katex {
+  font-size: 1.04em;
+}
+
+.katex-display {
+  margin: 0.35rem 0;
+  text-align: left;
+}
+
+/* Moving logo animations (compositor-only transform/opacity) */
+@keyframes fimaLightRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fimaEmblemFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0) rotate(2.5deg) scale(1.03);
+  }
+}
+
+@keyframes fimaTitlePulse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.96;
+  }
+  50% {
+    transform: translate3d(1.5px, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes fimaUnderlineGlide {
+  0% {
+    transform: translate3d(-40%, 0, 0) scaleX(0.65);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(35%, 0, 0) scaleX(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(-40%, 0, 0) scaleX(0.65);
+    opacity: 0.45;
+  }
+}
+
+@keyframes fimaSloganGlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.86;
+  }
+  50% {
+    transform: translate3d(0, -1px, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes fimaLogoFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes fimaLogoMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Header background floating math & physics icons */
+@keyframes headerIconDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+    opacity: 0.36;
+  }
+  50% {
+    transform: translate3d(6px, -6px, 0) rotate(5deg);
+    opacity: 0.62;
+  }
+}
+
+@keyframes headerIconDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(4deg);
+    opacity: 0.32;
+  }
+  50% {
+    transform: translate3d(-6px, 5px, 0) rotate(-5deg);
+    opacity: 0.58;
+  }
+}
+
+@keyframes headerIconOrbit {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(360deg);
+  }
+}
+
+@keyframes waterWaveSlideA {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes waterWaveSlideB {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes waterRippleBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -1.5px, 0);
+  }
+}
+
+.animate-fima-light {
+  animation: fimaLightRotate 24s linear infinite;
+}
+
+.animate-fima-emblem {
+  animation: fimaEmblemFloat 4.6s ease-in-out infinite;
+}
+
+.animate-fima-title {
+  animation: fimaTitlePulse 4.6s ease-in-out infinite;
+}
+
+.animate-fima-underline {
+  animation: fimaUnderlineGlide 5.2s ease-in-out infinite;
+}
+
+.animate-fima-slogan {
+  animation: fimaSloganGlow 4.6s ease-in-out 0.3s infinite;
+}
+
+.animate-logo-float-1 {
+  animation: fimaLogoFloat 4.2s ease-in-out infinite;
+}
+
+.animate-logo-float-2 {
+  animation: fimaLogoFloat 4.8s ease-in-out 0.6s infinite;
+}
+
+.animate-logo-float-3 {
+  animation: fimaLogoFloat 5.2s ease-in-out 1.2s infinite;
+}
+
+.animate-logo-marquee {
+  animation: fimaLogoMarquee 26s linear infinite;
+}
+
+.animate-logo-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-header-drift-a {
+  animation: headerIconDriftA 6.4s ease-in-out infinite;
+}
+
+.animate-header-drift-b {
+  animation: headerIconDriftB 7.2s ease-in-out 0.8s infinite;
+}
+
+.animate-header-orbit {
+  animation: headerIconOrbit 22s linear infinite;
+}
+
+.animate-water-wave-a {
+  animation: waterWaveSlideA 6.5s linear infinite;
+}
+
+.animate-water-wave-b {
+  animation: waterWaveSlideB 9s linear infinite;
+}
+
+.animate-water-bob {
+  animation: waterRippleBob 3.6s ease-in-out infinite;
+}
+
+/* Lombok panorama animations (clouds, swaying palms, jukung boat, beach foam, sun glow) */
+@keyframes lombokCloudDriftA {
+  0%, 100% {
+    transform: translate3d(-12px, 0, 0);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(18px, -2px, 0);
+    opacity: 0.68;
+  }
+}
+
+@keyframes lombokCloudDriftB {
+  0%, 100% {
+    transform: translate3d(14px, 0, 0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(-16px, 2px, 0);
+    opacity: 0.6;
+  }
+}
+
+@keyframes lombokPalmSway {
+  0%, 100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.8deg);
+  }
+}
+
+@keyframes lombokBoatFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(10px, -2.5px, 0) rotate(1.8deg);
+  }
+}
+
+@keyframes lombokSunGlow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.09);
+    opacity: 0.92;
+  }
+}
+
+@keyframes lombokFoamWash {
+  0%, 100% {
+    transform: translate3d(0, 1px, 0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(-6px, -2px, 0);
+    opacity: 0.82;
+  }
+}
+
+.animate-lombok-cloud-a {
+  animation: lombokCloudDriftA 14s ease-in-out infinite;
+}
+
+.animate-lombok-cloud-b {
+  animation: lombokCloudDriftB 18s ease-in-out infinite;
+}
+
+.animate-lombok-palm {
+  animation: lombokPalmSway 5.4s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-lombok-boat {
+  animation: lombokBoatFloat 7s ease-in-out infinite;
+}
+
+.animate-lombok-sun {
+  animation: lombokSunGlow 6.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-lombok-foam {
+  animation: lombokFoamWash 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
