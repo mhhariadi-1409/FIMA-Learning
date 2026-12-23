@@ -1070,4 +1070,176 @@ export const PHYSICS_EXTRA_TOPICS: LearningTopic[] = [
       },
     ],
   },
+  {
+    id: 'fis-viii-6-struktur-bumi',
+    order: 8,
+    grade: 'Kelas VIII',
+    semester: 'Genap',
+    subject: 'fisika',
+    title: 'Struktur Bumi dan Perkembangannya (Lempeng Tektonik & Gempa)',
+    gradeRange: 'Kelas VIII · Sem Genap',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 6',
+    estimatedMinutes: 28,
+    summary:
+      'Mengenal lapisan penyusun Bumi (kerak, mantel, inti luar, inti dalam), teori pergerakan lempeng tektonik (konvergen, divergen, transform), mekanisme gempa bumi, gunung berapi, serta perhitungan jarak episentrum gelombang seismik dan mitigasi bencana.',
+    coreConcept:
+      'Permukaan Bumi tersusun atas lempeng-lempeng litosfer yang bergerak lambat di atas astenosfer akibat arus konveksi mantel. Tumbukan, pemisahan, atau gesekan lempeng menyimpan energi elastis yang saat dilepaskan memicu gempa bumi dan membentuk jalur gunung berapi.',
+    quickPoints: [
+      'Lapisan Bumi dari luar ke dalam: Kerak Bumi (litosfer) $\\to$ Mantel (astenosfer) $\\to$ Inti Luar (cair besi-nikel) $\\to$ Inti Dalam (padat sangat panas).',
+      'Tiga batas lempeng: Konvergen (saling bertumbukan, memicu subduksi & gempa besar), Divergen (saling menjauh, membentuk punggung samudra), Transform (saling berpapasan/bergeser).',
+      'Gelombang seismik: Gelombang Primer ($P$) merambat paling cepat (longitudinal), diikuti Gelombang Sekunder ($S$, transversal) yang tidak dapat menembus inti luar cair.',
+    ],
+    keyFormulas: [
+      {
+        label: 'Kecepatan & Jarak Rambat Gelombang Seismik',
+        expression: 's = v \\times t',
+        note: 'Jika gelombang $P$ bergerak dengan laju $v_P$ dan $S$ dengan laju $v_S$ dari sumber yang sama, selisih waktu tiba $\\Delta t = t_S - t_P$ bergantung pada jarak stasiun.',
+      },
+      {
+        label: 'Rumus Laska (Jarak Episentrum Gempa)',
+        expression: '\\Delta = \\left((S - P) - 1\'\\right) \\times 1.000\\text{ km}',
+        note: 'Gunakan satuan menit untuk selisih waktu tiba $(S - P)$ dan kurangi $1\\text{ menit}$ sebelum dikalikan $1.000\\text{ km}$.',
+      },
+      {
+        label: 'Kenaikan Energi Magnitudo (Skala Richter / Mw)',
+        expression: '\\Delta E \\approx 31{,}6^{\\Delta M} \\;\\text{kali} \\quad (\\Delta M = 1 \\Rightarrow \\approx 32\\times \\text{energi})',
+        note: 'Setiap kenaikan $1$ skala magnitudo berarti amplitudo gelombang $10\\times$ lebih besar dan energi dilepaskan sekitar $31{,}6\\times$ lebih kuat.',
+      },
+    ],
+    studyTips: [
+      'Bedakan hiposentrum (titik pusat gempa di dalam Bumi) dengan episentrum (titik tepat di permukaan Bumi di atas hiposentrum).',
+      'Saat terjadi gempa: lakukan langkah Drop, Cover, Hold On (merunduk, lindungi kepala di bawah meja kokoh, berpegangan) dan jauhi kaca serta tiang listrik.',
+      'Indonesia berada di pertemuan tiga lempeng besar (Indo-Australia, Eurasia, Pasifik) dan Cincin Api Pasifik sehingga ilmu kebumian sangat penting untuk kesiapsiagaan.',
+    ],
+    basicConcepts: [
+      {
+        title: 'Getaran, Gelombang & Cahaya (Kelas VIII)',
+        level: 'dasar',
+        summary: 'Memahami gelombang longitudinal (P) dan transversal (S) beserta hubungan $s = v \\cdot t$.',
+        linkedTopicId: 'fis-smp-4-tekanan-gelombang',
+      },
+      {
+        title: 'Bumi dan Tata Surya (Kelas VII)',
+        level: 'dasar',
+        summary: 'Mengenal kedudukan Bumi sebagai planet batuan dengan medan magnet dan gravitasi.',
+        linkedTopicId: 'fis-vii-bumi-tata-surya',
+      },
+    ],
+    advancedConcepts: [
+      {
+        title: 'Tekanan Zat & Kedalaman Bumi (Kelas IX)',
+        level: 'lanjutan',
+        summary: 'Makin dalam lapisan Bumi, tekanan batuan dan suhu meningkat drastis sehingga inti dalam tetap padat.',
+        linkedTopicId: 'fis-ix-tekanan-zat',
+      },
+    ],
+    simulationId: 'trigo_wave',
+    questions: [
+      {
+        id: 'viii-f6-1',
+        topicId: 'fis-viii-6-struktur-bumi',
+        subject: 'fisika',
+        subtopic: 'Lapisan Penyusun Bumi',
+        difficulty: 'dasar',
+        question:
+          'Urutan lapisan penyusun struktur Bumi dari bagian paling luar menuju pusat Bumi yang tepat adalah...',
+        options: [
+          'Kerak bumi – inti luar – mantel – inti dalam',
+          'Kerak bumi – mantel – inti luar – inti dalam',
+          'Mantel – kerak bumi – inti dalam – inti luar',
+          'Inti dalam – inti luar – mantel – kerak bumi',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Dari luar ke dalam, Bumi tersusun atas kerak bumi (paling tipis dan padat), mantel bumi (paling tebal dengan arus konveksi), inti luar (berwujud cair kaya besi dan nikel), serta inti dalam (berwujud padat akibat tekanan sangat tinggi).',
+        conceptTip:
+          'Ingat urutan sederhana: Kerak (kulit), Mantel (daging tebal), Inti Luar (cair), Inti Dalam (padat di pusat).',
+        relatedBasic: 'Wujud zat padat dan cair akibat suhu serta tekanan.',
+        relatedAdvanced: 'Arus konveksi panas pendorong gerak lempeng.',
+      },
+      {
+        id: 'viii-f6-2',
+        topicId: 'fis-viii-6-struktur-bumi',
+        subject: 'fisika',
+        subtopic: 'Pergerakan Lempeng Tektonik',
+        difficulty: 'dasar',
+        question:
+          'Deretan gunung berapi aktif di selatan Sumatra, Jawa, hingga Nusa Tenggara serta gempa megathrust terjadi akibat interaksi lempeng Indo-Australia yang menunjam ke bawah lempeng Eurasia. Jenis batas lempeng tersebut adalah...',
+        options: [
+          'Divergen (saling menjauh)',
+          'Transform (saling berpapasan sejajar)',
+          'Konvergen (saling bertumbukan / subduksi)',
+          'Stasioner (tidak bergerak)',
+        ],
+        correctIndex: 2,
+        explanation:
+          'Penunjaman (subduksi) lempeng samudra yang lebih rapat ke bawah lempeng benua terjadi pada batas lempeng konvergen (saling bertumbukan). Gesekan kuat memicu gempa tektonik dan pelelehan batuan membentuk magma gunung berapi.',
+        conceptTip:
+          'Konvergen = bertumbukan (ingat "kon-ver" mendekat/bertemu); Divergen = berpisah ("di-ver" menjauh); Transform = bergeser menyamping.',
+        relatedBasic: 'Gaya tekan dan gesek antar benda padat.',
+        relatedAdvanced: 'Mitigasi bencana gempa dan tsunami pesisir.',
+      },
+      {
+        id: 'viii-f6-3',
+        topicId: 'fis-viii-6-struktur-bumi',
+        subject: 'fisika',
+        subtopic: 'Gelombang Seismik P & S',
+        difficulty: 'menengah',
+        question:
+          'Perbedaan utama antara gelombang gempa Primer ($P$) dan gelombang Sekunder ($S$) yang terekam pada seismograf adalah...',
+        options: [
+          'Gelombang $S$ selalu tiba lebih dulu dan merambat melalui inti luar cair',
+          'Gelombang $P$ merambat paling cepat (longitudinal), sedangkan gelombang $S$ lebih lambat (transversal) dan tidak dapat menembus zat cair',
+          'Gelombang $P$ hanya merambat di permukaan tanah, sedangkan gelombang $S$ menembus pusat Bumi',
+          'Keduanya memiliki kecepatan rambat sama persis di setiap lapisan Bumi',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Gelombang Primer ($P$) bersifat longitudinal (mampatan–regangan) sehingga merambat paling cepat dan mampu melewati medium padat maupun cair. Gelombang Sekunder ($S$) bersifat transversal, tiba lebih lambat, dan tertahan oleh inti luar Bumi yang cair.',
+        conceptTip:
+          'Sifat gelombang $S$ yang terhenti di inti luar menjadi bukti ilmiah bahwa inti luar Bumi berwujud cair.',
+        relatedBasic: 'Gelombang longitudinal dan transversal.',
+        relatedAdvanced: 'Analisis struktur dalam Bumi melalui tomografi seismik.',
+      },
+      {
+        id: 'viii-f6-4',
+        topicId: 'fis-viii-6-struktur-bumi',
+        subject: 'fisika',
+        subtopic: 'TKA: Jarak Episentrum (Rumus Laska)',
+        difficulty: 'menengah',
+        isTka: true,
+        question:
+          '[Soal TKA] Sebuah stasiun BMKG mencatat gelombang Primer ($P$) gempa tiba pada pukul $08.14\\text{.}20$ WIB dan gelombang Sekunder ($S$) tiba pada pukul $08.16\\text{.}50$ WIB. Menggunakan rumus Laska, jarak episentrum gempa dari stasiun tersebut adalah...',
+        formula: '\\Delta = \\left((S - P) - 1\'\\right) \\times 1.000\\text{ km}',
+        options: ['$1.000\\text{ km}$', '$1.500\\text{ km}$', '$2.500\\text{ km}$', '$500\\text{ km}$'],
+        correctIndex: 1,
+        explanation:
+          'Selisih waktu tiba $S - P = 08.16\\text{.}50 - 08.14\\text{.}20 = 2\\text{ menit } 30\\text{ detik} = 2{,}5\\text{ menit}$. Substitusi ke rumus Laska: $\\Delta = (2{,}5 - 1) \\times 1.000\\text{ km} = 1{,}5 \\times 1.000 = 1.500\\text{ km}$.',
+        conceptTip:
+          'Hati-hati mengonversi detik ke menit: $30\\text{ detik} = 0{,}5\\text{ menit}$, bukan $0{,}3\\text{ menit}$!',
+        relatedBasic: 'Konversi satuan waktu menit dan detik.',
+        relatedAdvanced: 'Penentuan titik episentrum dengan triangulasi tiga stasiun.',
+      },
+      {
+        id: 'viii-f6-5',
+        topicId: 'fis-viii-6-struktur-bumi',
+        subject: 'fisika',
+        subtopic: 'TKA: Selisih Waktu Tiba & Skala Gempa',
+        difficulty: 'lanjutan',
+        isTka: true,
+        question:
+          '[Soal TKA] Sebuah gempa memancarkan gelombang $P$ berkecepatan $6\\text{ km/s}$ dan gelombang $S$ berkecepatan $3\\text{ km/s}$. Jika stasiun pencatat berada pada jarak $180\\text{ km}$ dari sumber gempa, selisih waktu tiba antara gelombang $P$ dan $S$ adalah...',
+        formula: '\\Delta t = \\frac{s}{v_S} - \\frac{s}{v_P}',
+        options: ['$20\\text{ s}$', '$30\\text{ s}$', '$45\\text{ s}$', '$60\\text{ s}$'],
+        correctIndex: 1,
+        explanation:
+          'Waktu tempuh gelombang $P$: $t_P = \\frac{180}{6} = 30\\text{ s}$. Waktu tempuh gelombang $S$: $t_S = \\frac{180}{3} = 60\\text{ s}$. Jadi selisih waktu tiba $\\Delta t = 60 - 30 = 30\\text{ s}$.',
+        conceptTip:
+          'Makin jauh jarak sumber gempa, makin besar jeda waktu antara kedatangan gelombang $P$ dan gelombang $S$.',
+        relatedBasic: 'Hubungan jarak, kecepatan, dan waktu ($t = s/v$).',
+        relatedAdvanced: 'Sistem peringatan dini gempa bumi (Earthquake Early Warning).',
+      },
+    ],
+  },
 ];

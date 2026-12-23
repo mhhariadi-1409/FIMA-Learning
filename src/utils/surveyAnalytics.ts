@@ -639,7 +639,7 @@ export function analyzeEsurveyDataset(responses: EsurveyResponseRecord[]): Esurv
     (r) => r.holidayStudyFrequency
   );
 
-  // Correlations between FIMA Learning website activity and e-survey scores
+  // Correlations between FIMA Learning ID website activity and e-survey scores
   const overallYs = responses.map((r) => r.overallScore);
   const corrPairs: { id: string; metricLabel: string; targetLabel: string; xs: number[]; ys: number[] }[] = [
     {
@@ -747,7 +747,7 @@ export function analyzeEsurveyDataset(responses: EsurveyResponseRecord[]): Esurv
     const bestDim = [...dimensions].sort((a, b) => b.mean - a.mean)[0];
     const lowestDim = [...dimensions].sort((a, b) => a.mean - b.mean)[0];
     keyConclusions.push(
-      `Dari ${total} responden santri/peserta didik Pondok Pesantren Ar-Robbani Wanasaba, persepsi keseluruhan penggunaan FIMA Learning selama waktu liburan berada pada kategori "${interpretLikertCategory(overallStats.mean)}" (rerata ${overallStats.mean}/5,00 atau ${overallPercent}%).`
+      `Dari ${total} responden santri/peserta didik Pondok Pesantren Ar-Robbani Wanasaba, persepsi keseluruhan penggunaan FIMA Learning ID selama waktu liburan berada pada kategori "${interpretLikertCategory(overallStats.mean)}" (rerata ${overallStats.mean}/5,00 atau ${overallPercent}%).`
     );
     if (bestDim && lowestDim) {
       keyConclusions.push(

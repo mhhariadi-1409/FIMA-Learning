@@ -46,11 +46,11 @@ export interface EsurveyItemDefinition {
 
 export const ESURVEY_STUDY_CASE = {
   id: 'ponpes_arrobbani_wanasaba' as const,
-  title: 'E-Survey Pembelajaran Website FIMA Learning',
+  title: 'E-Survey Pembelajaran Website FIMA Learning ID',
   subtitle: 'Studi Kasus: Belajar Mandiri Waktu Liburan bagi Santri & Peserta Didik Pondok Pesantren Ar-Robbani Wanasaba',
   location: 'Wanasaba, Lombok Timur, Nusa Tenggara Barat',
   instrumentSummary:
-    'Instrumen terdiri atas 15 butir pernyataan terstruktur yang telah divalidasi oleh panel ahli (Ahli Materi Matematika & Fisika, Ahli Pembelajaran/Pedagogik, serta Ahli Media Pendidikan Digital) dengan rata-rata koefisien validitas isi Aiken’s V = 0,89 (Kategori: Sangat Valid) dan dianalisis bersama statistik aktivitas belajar aktual responden pada website FIMA Learning.',
+    'Instrumen terdiri atas 15 butir pernyataan terstruktur yang telah divalidasi oleh panel ahli (Ahli Materi Matematika & Fisika, Ahli Pembelajaran/Pedagogik, serta Ahli Media Pendidikan Digital) dengan rata-rata koefisien validitas isi Aiken’s V = 0,89 (Kategori: Sangat Valid) dan dianalisis bersama statistik aktivitas belajar aktual responden pada website FIMA Learning ID.',
   validators: [
     'Ahli Materi Matematika & Fisika (Kesesuaian Konsep & Anti-Miskonsepsi)',
     'Ahli Pembelajaran & Pedagogik (Keruntutan Alur, Berpikir Kritis & Kreatif)',
@@ -137,7 +137,7 @@ export const ESURVEY_ITEMS: EsurveyItemDefinition[] = [
     code: 'PK-1',
     dimension: 'pemahamanKonsep',
     statement:
-      'Penjelasan materi di website FIMA Learning disusun secara runut dan sederhana sehingga saya mudah memahami konsep dasar tanpa merasa ada langkah yang meloncat.',
+      'Penjelasan materi di website FIMA Learning ID disusun secara runut dan sederhana sehingga saya mudah memahami konsep dasar tanpa merasa ada langkah yang meloncat.',
     aikenV: 0.92,
     validationStatus: 'Valid (Sangat Layak)',
   },
@@ -166,7 +166,7 @@ export const ESURVEY_ITEMS: EsurveyItemDefinition[] = [
     code: 'BK-1',
     dimension: 'berpikirKritis',
     statement:
-      'Pembahasan soal langkah demi langkah pada FIMA Learning melatih saya menelusuri alasan logis mengapa suatu jawaban benar atau keliru.',
+      'Pembahasan soal langkah demi langkah pada FIMA Learning ID melatih saya menelusuri alasan logis mengapa suatu jawaban benar atau keliru.',
     aikenV: 0.91,
     validationStatus: 'Valid (Sangat Layak)',
   },
@@ -213,7 +213,7 @@ export const ESURVEY_ITEMS: EsurveyItemDefinition[] = [
     code: 'KR-3',
     dimension: 'berpikirKreatif',
     statement:
-      'Penjelasan yang fleksibel di FIMA Learning membantu saya memikirkan cara penyelesaian soal atau penerapan konsep matematika dan fisika dalam kegiatan sehari-hari.',
+      'Penjelasan yang fleksibel di FIMA Learning ID membantu saya memikirkan cara penyelesaian soal atau penerapan konsep matematika dan fisika dalam kegiatan sehari-hari.',
     aikenV: 0.88,
     validationStatus: 'Valid (Sangat Layak)',
   },
@@ -224,7 +224,7 @@ export const ESURVEY_ITEMS: EsurveyItemDefinition[] = [
     code: 'LN-1',
     dimension: 'literasiNumerasi',
     statement:
-      'Website FIMA Learning meningkatkan ketelitian saya dalam melakukan perhitungan bilangan, pecahan, perbandingan, dan konversi satuan dalam soal.',
+      'Website FIMA Learning ID meningkatkan ketelitian saya dalam melakukan perhitungan bilangan, pecahan, perbandingan, dan konversi satuan dalam soal.',
     aikenV: 0.91,
     validationStatus: 'Valid (Sangat Layak)',
   },
@@ -242,7 +242,7 @@ export const ESURVEY_ITEMS: EsurveyItemDefinition[] = [
     code: 'LN-3',
     dimension: 'literasiNumerasi',
     statement:
-      'Belajar numerasi melalui FIMA Learning selama waktu liburan membantu menjaga dan meningkatkan kesiapan saya menghadapi pelajaran Matematika serta asesmen TKA.',
+      'Belajar numerasi melalui FIMA Learning ID selama waktu liburan membantu menjaga dan meningkatkan kesiapan saya menghadapi pelajaran Matematika serta asesmen TKA.',
     aikenV: 0.90,
     validationStatus: 'Valid (Sangat Layak)',
   },
@@ -253,7 +253,7 @@ export const ESURVEY_ITEMS: EsurveyItemDefinition[] = [
     code: 'LS-1',
     dimension: 'literasiSains',
     statement:
-      'Menu Relasi Nyata dan materi Fisika di FIMA Learning membantu saya menjelaskan peristiwa alam dan keseharian (seperti panas memasak, bayangan, petir, dan listrik) secara ilmiah.',
+      'Menu Relasi Nyata dan materi Fisika di FIMA Learning ID membantu saya menjelaskan peristiwa alam dan keseharian (seperti panas memasak, bayangan, petir, dan listrik) secara ilmiah.',
     aikenV: 0.92,
     validationStatus: 'Valid (Sangat Layak)',
   },

@@ -141,12 +141,12 @@ export const FimaCircleMark: React.FC<FimaCircleMarkProps> = ({
           y="93"
           textAnchor="middle"
           fill="#E0F2FE"
-          fontSize="11"
+          fontSize="10.2"
           fontWeight="600"
           fontFamily="Fredoka, Nunito, sans-serif"
-          letterSpacing="1.6"
+          letterSpacing="1.2"
         >
-          Learning
+          Learning ID
         </text>
       )}
     </svg>
@@ -216,9 +216,16 @@ export const FimaLogo: React.FC<FimaLogoProps> = ({
         >
           <span className={`${fimaColor} tracking-[0.09em]`}>FIMA</span>
           <span className={`${learningColor} tracking-[0.04em]`}>Learning</span>
+          <span
+            className={`tracking-[0.08em] ${
+              tone === 'light' ? 'text-[#FBBF24]' : 'text-[#B45309] dark:text-[#FBBF24]'
+            }`}
+          >
+            ID
+          </span>
         </span>
 
-        {/* Synchronized luminous beam bar separating FIMA Learning and motto */}
+        {/* Synchronized luminous beam bar separating FIMA Learning ID and motto */}
         <span
           aria-hidden="true"
           className="relative w-full h-[2px] mt-1 rounded-full overflow-hidden bg-white/15"
@@ -463,7 +470,7 @@ interface FimaBadgeMarkProps {
 
 export const FimaBadgeMark: React.FC<FimaBadgeMarkProps> = ({ className = 'w-32 h-32' }) => {
   return (
-    <div className={`flex items-center justify-center select-none ${className}`} aria-label="Logo FIMA Learning">
+    <div className={`flex items-center justify-center select-none ${className}`} aria-label="Logo FIMA Learning ID">
       <FimaCircleMark className="w-full h-full" showLearningSubtitle />
     </div>
   );

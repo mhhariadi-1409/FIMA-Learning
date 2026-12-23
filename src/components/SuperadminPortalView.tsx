@@ -77,8 +77,8 @@ type SuperadminSubTab = 'kendali' | 'ucapan' | 'arsitektur';
 
 const BUILTIN_GREETING_PRESETS = [
   {
-    label: 'Prestasi TKA SMP',
-    imageUrl: '/src/assets/images/greeting_prestasi_tka_1797438584429.jpg',
+    label: 'Prestasi TKA SMP (Santriwati)',
+    imageUrl: '/src/assets/images/greeting_santriwati_tka_1798018240546.jpg',
   },
   {
     label: 'Semangat Liburan Santri',

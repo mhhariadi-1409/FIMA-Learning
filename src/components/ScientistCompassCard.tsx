@@ -383,72 +383,107 @@ export const ScientistCompassCard: React.FC<ScientistCompassCardProps> = ({
       <div
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className="relative rounded-2xl overflow-hidden border border-[#24447E] bg-[#071124] text-white min-h-[460px] flex flex-col justify-between shadow-lg"
+        className="relative rounded-2xl overflow-hidden border border-[#24447E] bg-[#071124] text-white min-h-[300px] flex flex-col justify-between shadow-lg"
         aria-label="Profil Ilmuwan Fisika, Matematika, dan Ilmuwan Muslim"
       >
         {/* Compass, glowing parabola & rainbow prism artwork backdrop */}
         <img
           src="/assets/aistudio/image_49027962.png"
-          alt="Ilustrasi jangka matematika, kurva parabola, dan prisma cahaya FIMA Learning"
+          alt="Ilustrasi jangka matematika, kurva parabola, dan prisma cahaya FIMA Learning ID"
           className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center"
         />
 
         {/* Balanced navy scrim keeps the brass compass visible while ensuring portrait & biography remain crisp */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050C1C] via-[#071124]/84 to-[#071124]/45"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050C1C] via-[#071124]/82 to-[#071124]/42"
         />
 
-        {/* Top Controls over the Jangka illustration */}
-        <div className="relative z-10 p-4 sm:p-5 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#060F24]/82 backdrop-blur-sm border border-white/15 px-2.5 py-1 text-[11px] font-bold text-[#FDE68A]">
+        {/* Top Controls Row over the Jangka illustration */}
+        <div className="relative z-10 px-4 sm:px-6 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#060F24]/85 backdrop-blur-sm border border-white/15 px-3 py-1.5 text-xs font-bold text-[#FDE68A]">
               <Compass className="w-3.5 h-3.5 text-[#FBBF24]" />
               <span>Profil &amp; Inspirasi Ilmuwan ({SCIENTIST_PROFILES.length})</span>
+            </div>
+
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-[#060F24]/82 backdrop-blur-sm border border-white/15 p-0.5 text-[11px]">
+              {(
+                [
+                  { id: 'all', label: `Semua (${SCIENTIST_PROFILES.length})` },
+                  { id: 'muslim', label: 'Ilmuwan Muslim (6)' },
+                  { id: 'fisika', label: 'Fisika' },
+                  { id: 'matematika', label: 'Matematika' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleSelectFilter(tab.id)}
+                  className={`px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    filter === tab.id
+                      ? 'bg-[#2563EB] text-white'
+                      : 'text-[#CBD8F0] hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setAutoPlay((v) => !v)}
+                aria-label={autoPlay ? 'Jeda rotasi profil' : 'Putar rotasi profil'}
+                className="p-1.5 rounded-lg bg-[#060F24]/80 hover:bg-white/20 border border-white/15 text-white cursor-pointer"
+              >
+                {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setIndex(
+                    (prev) => (prev - 1 + filteredProfiles.length) % filteredProfiles.length
+                  )
+                }
+                aria-label="Ilmuwan sebelumnya"
+                className="p-1.5 rounded-lg bg-[#060F24]/80 hover:bg-white/20 border border-white/15 text-white cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setIndex((prev) => (prev + 1) % filteredProfiles.length)
+                }
+                aria-label="Ilmuwan berikutnya"
+                className="p-1.5 rounded-lg bg-[#060F24]/80 hover:bg-white/20 border border-white/15 text-white cursor-pointer"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
             </div>
 
             <button
               type="button"
               onClick={() => setShowGalleryModal(true)}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#060F24]/85 hover:bg-[#132D5E] backdrop-blur-sm border border-white/20 px-2.5 py-1 text-[11px] font-semibold text-[#93C5FD] hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#060F24]/85 hover:bg-[#132D5E] backdrop-blur-sm border border-white/20 px-3 py-1.5 text-[11px] font-semibold text-[#93C5FD] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Grid2X2 className="w-3 h-3" />
+              <Grid2X2 className="w-3.5 h-3.5" />
               Galeri {SCIENTIST_PROFILES.length} Foto
             </button>
           </div>
-
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-[#060F24]/82 backdrop-blur-sm border border-white/15 p-0.5 text-[11px]">
-            {(
-              [
-                { id: 'all', label: `Semua (${SCIENTIST_PROFILES.length})` },
-                { id: 'muslim', label: 'Ilmuwan Muslim (6)' },
-                { id: 'fisika', label: 'Fisika' },
-                { id: 'matematika', label: 'Matematika' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleSelectFilter(tab.id)}
-                className={`px-2 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
-                  filter === tab.id
-                    ? 'bg-[#2563EB] text-white'
-                    : 'text-[#CBD8F0] hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
         </div>
 
-        {/* Bottom Interactive Scientist Profile Sheet with Portrait */}
-        <div className="relative z-10 p-4 sm:p-5 pt-4 space-y-2.5">
-          <div className="rounded-xl bg-[#060F24]/90 backdrop-blur-md border border-[#2D5194]/85 p-3.5 sm:p-4 space-y-2.5">
-            {/* Scientist Identity + Framed Portrait */}
-            <div className="flex items-start justify-between gap-2.5">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="w-14 h-18 sm:w-16 sm:h-20 rounded-xl overflow-hidden border-2 border-[#FBBF24]/60 bg-[#0E2044] shrink-0 shadow-md">
+        {/* Wide Interactive Scientist Profile Sheet with Larger Portrait */}
+        <div className="relative z-10 px-4 sm:px-6 pb-4 pt-2 space-y-3">
+          <div className="rounded-xl bg-[#060F24]/90 backdrop-blur-md border border-[#2D5194]/85 p-4 sm:p-5 space-y-3.5">
+            <div className="grid md:grid-cols-12 gap-4 items-center">
+              {/* Left: Scientist Identity + Larger Framed Portrait */}
+              <div className="md:col-span-5 xl:col-span-4 flex items-start gap-3.5 min-w-0">
+                <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl overflow-hidden border-2 border-[#FBBF24]/65 bg-[#0E2044] shrink-0 shadow-md">
                   <img
                     src={active.photoUrl}
                     alt={`Foto atau lukisan bersejarah ${active.name}`}
@@ -456,79 +491,50 @@ export const ScientistCompassCard: React.FC<ScientistCompassCardProps> = ({
                   />
                 </div>
 
-                <div className="min-w-0 space-y-0.5">
-                  <div className="text-[10.5px] font-semibold text-[#93C5FD] flex flex-wrap items-center gap-x-1.5">
+                <div className="min-w-0 space-y-1">
+                  <div className="text-[11px] font-semibold text-[#93C5FD] flex flex-wrap items-center gap-x-1.5">
                     <span>{active.field === 'fisika' ? 'Fisika' : 'Matematika'}</span>
                     {active.isMuslimScholar && (
                       <span className="text-[#34D399] font-bold">· Ilmuwan Muslim</span>
                     )}
-                    <span className="font-mono-num text-[#FDE68A]">· {active.era}</span>
                   </div>
-                  <h2 className="text-sm sm:text-base font-bold text-white leading-snug">
+                  <h2 className="text-base sm:text-lg font-extrabold text-white leading-snug">
                     {active.name}
                   </h2>
-                  <div className="text-[11px] text-[#CBD8F0] font-medium leading-snug">
+                  <div className="text-[11px] font-mono-num font-semibold text-[#FDE68A]">
+                    {active.era}
+                  </div>
+                  <div className="text-xs text-[#CBD8F0] font-medium leading-snug">
                     {active.roleTitle}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setAutoPlay((v) => !v)}
-                  aria-label={autoPlay ? 'Jeda rotasi profil' : 'Putar rotasi profil'}
-                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-                >
-                  {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setIndex(
-                      (prev) => (prev - 1 + filteredProfiles.length) % filteredProfiles.length
-                    )
-                  }
-                  aria-label="Ilmuwan sebelumnya"
-                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setIndex((prev) => (prev + 1) % filteredProfiles.length)
-                  }
-                  aria-label="Ilmuwan berikutnya"
-                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Discovery + Everyday Application + Student Inspiration */}
-            <div className="space-y-1.5 text-[11.5px] leading-relaxed">
-              <div className="rounded-lg bg-[#0B1936]/90 border border-[#1E3A6E] px-2.5 py-2 text-[#E2E8F0]">
-                <strong className="text-[#38BDF8]">Temuan Kunci: </strong>
-                {active.discovery}
-              </div>
-              <div className="rounded-lg bg-[#0B1936]/90 border border-[#1E3A6E] px-2.5 py-2 text-[#E2E8F0]">
-                <strong className="text-[#FBBF24]">Pemanfaatan Sehari-hari: </strong>
-                {active.everydayUse}
-              </div>
-              <div className="rounded-lg bg-[#0F243A]/90 border border-[#244E78] px-2.5 py-1.5 text-[#BAE6FD] flex items-start gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#FBBF24] shrink-0 mt-0.5" />
-                <span>
-                  <strong className="text-white">Inspirasi Belajar: </strong>
-                  {active.inspiration}
-                </span>
+              {/* Right: Discovery + Everyday Application (2-col on md+) + Student Inspiration */}
+              <div className="md:col-span-7 xl:col-span-8 space-y-2 text-xs leading-relaxed">
+                <div className="grid sm:grid-cols-2 gap-2">
+                  <div className="rounded-lg bg-[#0B1936]/90 border border-[#1E3A6E] px-3 py-2.5 text-[#E2E8F0]">
+                    <strong className="text-[#38BDF8] block mb-0.5">Temuan Kunci</strong>
+                    {active.discovery}
+                  </div>
+                  <div className="rounded-lg bg-[#0B1936]/90 border border-[#1E3A6E] px-3 py-2.5 text-[#E2E8F0]">
+                    <strong className="text-[#FBBF24] block mb-0.5">Pemanfaatan Sehari-hari</strong>
+                    {active.everydayUse}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-[#0F243A]/90 border border-[#244E78] px-3 py-2 text-[#BAE6FD] flex items-start gap-2">
+                  <Sparkles className="w-3.5 h-3.5 text-[#FBBF24] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">Inspirasi Belajar: </strong>
+                    {active.inspiration}
+                  </span>
+                </div>
               </div>
             </div>
 
             {/* Trusted Source + Link to Related Curriculum Module */}
-            <div className="pt-0.5 flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
-              <div className="inline-flex items-start gap-1 text-[#9CB0D4]">
+            <div className="pt-2 border-t border-[#1E3A6E]/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div className="inline-flex items-start gap-1.5 text-[#9CB0D4]">
                 <BookOpenCheck className="w-3.5 h-3.5 text-[#34D399] shrink-0 mt-0.5" />
                 <span>
                   <strong className="text-[#CBD8F0]">Sumber:</strong> {active.source}
@@ -538,10 +544,10 @@ export const ScientistCompassCard: React.FC<ScientistCompassCardProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenTopic(active.relatedTopicId)}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#FBBF24] hover:text-[#FDE68A] hover:underline whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F59E0B] hover:bg-[#D97706] text-[#071124] text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors"
               >
                 <span>Pelajari: {active.relatedTopicLabel}</span>
-                <ArrowRight className="w-3 h-3" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -556,7 +562,7 @@ export const ScientistCompassCard: React.FC<ScientistCompassCardProps> = ({
                   type="button"
                   onClick={() => setIndex(idx)}
                   title={prof.name}
-                  className={`flex items-center gap-1.5 pr-2 pl-1 py-0.5 rounded-lg border shrink-0 transition-all cursor-pointer ${
+                  className={`flex items-center gap-1.5 pr-2.5 pl-1 py-1 rounded-lg border shrink-0 transition-all cursor-pointer ${
                     isCurrent
                       ? 'bg-[#F59E0B] border-[#FDE68A] text-[#071124] font-bold'
                       : 'bg-[#060F24]/80 border-white/15 text-[#CBD8F0] hover:border-[#38BDF8]'
@@ -568,7 +574,7 @@ export const ScientistCompassCard: React.FC<ScientistCompassCardProps> = ({
                     aria-hidden="true"
                     className="w-5 h-5 rounded object-cover object-top shrink-0"
                   />
-                  <span className="text-[10.5px] whitespace-nowrap">
+                  <span className="text-[11px] whitespace-nowrap">
                     {prof.name.split(' ').slice(-1)[0]}
                   </span>
                 </button>

@@ -273,7 +273,7 @@ export const GlossaryDropdownView: React.FC<GlossaryDropdownViewProps> = ({
       <section className="rounded-2xl bg-[#0B1936] text-white border border-[#1E3A6E] p-6 md:p-8 space-y-2">
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#93C5FD]">
           <BookMarked className="w-4 h-4 text-[#FBBF24]" />
-          <span>Glosarium Terstruktur FIMA Learning · Urut Abjad A–Z</span>
+          <span>Glosarium Terstruktur FIMA Learning ID · Urut Abjad A–Z</span>
         </div>
         <h1 className="text-2xl md:text-3xl font-bold text-balance">
           Glosarium Istilah Fisika, Matematika, Sains &amp; Platform

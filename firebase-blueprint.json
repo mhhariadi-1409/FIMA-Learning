@@ -654,6 +654,183 @@
         "pageViews",
         "updatedAt"
       ]
+    },
+    "VisitorProfile": {
+      "title": "VisitorProfile",
+      "description": "Profil pengunjung publik (nama tampilan yang dimasukkan sukarela saat membuka website) untuk statistik 5 besar pengunjung harian, mingguan, bulanan, dan sepanjang masa.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "countryCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 2,
+          "pattern": "^[A-Z]{2}$"
+        },
+        "totalVisits": {
+          "type": "integer"
+        },
+        "dailyKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "dailyVisits": {
+          "type": "integer"
+        },
+        "weeklyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 8,
+          "pattern": "^\\d{4}-W\\d{2}$"
+        },
+        "weeklyVisits": {
+          "type": "integer"
+        },
+        "monthlyKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "monthlyVisits": {
+          "type": "integer"
+        },
+        "lastPage": {
+          "type": "string",
+          "enum": [
+            "beranda",
+            "materi",
+            "relasi",
+            "simulasi",
+            "analitik",
+            "peringkat",
+            "esurvey",
+            "glosarium",
+            "donasi",
+            "forum",
+            "login",
+            "pengguna",
+            "superadmin"
+          ]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "displayName",
+        "countryCode",
+        "totalVisits",
+        "dailyKey",
+        "dailyVisits",
+        "weeklyKey",
+        "weeklyVisits",
+        "monthlyKey",
+        "monthlyVisits",
+        "lastPage",
+        "updatedAt"
+      ]
+    },
+    "SantriMediaPost": {
+      "title": "SantriMediaPost",
+      "description": "Kiriman foto atau video kegiatan belajar santri dalam forum yang dipisahkan sepenuhnya antara santriwan (putra) dan santriwati (putri).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "group": {
+          "type": "string",
+          "enum": [
+            "santriwan",
+            "santriwati"
+          ]
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": [
+            "foto",
+            "video"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 320
+        },
+        "mediaUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 350000
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "authorClass": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdByKey": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "likesCount": {
+          "type": "integer"
+        },
+        "isApproved": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "group",
+        "mediaType",
+        "title",
+        "caption",
+        "mediaUrl",
+        "authorName",
+        "authorClass",
+        "createdByKey",
+        "likesCount",
+        "isApproved",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -722,6 +899,24 @@
         "$ref": "#/entities/VisitorCountryStat"
       },
       "description": "Statistik agregat kunjungan website dan page berdasarkan kode negara pengunjung."
+    },
+    "/visitorProfiles/{visitorId}": {
+      "schema": {
+        "$ref": "#/entities/VisitorProfile"
+      },
+      "description": "Statistik kunjungan berdasarkan nama pengunjung sukarela untuk papan 5 besar harian, mingguan, bulanan, dan sepanjang masa."
+    },
+    "/santriwanMedia/{postId}": {
+      "schema": {
+        "$ref": "#/entities/SantriMediaPost"
+      },
+      "description": "Forum foto dan video khusus santriwan (putra), terpisah total dari forum santriwati."
+    },
+    "/santriwatiMedia/{postId}": {
+      "schema": {
+        "$ref": "#/entities/SantriMediaPost"
+      },
+      "description": "Forum foto dan video khusus santriwati (putri), terpisah total dari forum santriwan."
     }
   }
 }

@@ -22,13 +22,13 @@ export const SuperadminArchitectureDoc: React.FC = () => {
       <section className="rounded-2xl bg-white dark:bg-[#0E1B33] border border-[#DCE4F0] dark:border-[#1E335A] p-6 md:p-7 space-y-3">
         <div className="flex items-center gap-2 text-xs font-semibold text-[#B45309] dark:text-[#FBBF24]">
           <ShieldCheck className="w-4 h-4" />
-          <span>Dokumen Eksklusif Superadmin · Cetak Biru Website FIMA Learning</span>
+          <span>Dokumen Eksklusif Superadmin · Cetak Biru Website FIMA Learning ID</span>
         </div>
         <h2 className="text-xl md:text-2xl font-extrabold text-[#0B1730] dark:text-white">
           Konstruksi Website, Fitur Lengkap, Keunggulan Belajar &amp; Peta Konsep
         </h2>
         <p className="text-sm text-[#4A5B7C] dark:text-[#9CB0D4] leading-relaxed">
-          Ringkasan menyeluruh mengenai arsitektur teknis, inventaris modul dan fitur, nilai tambah pedagogis bagi peserta didik dan santri, serta peta konsep ekosistem FIMA Learning. Bagian ini dikunci khusus bagi Superadmin.
+          Ringkasan menyeluruh mengenai arsitektur teknis, inventaris modul dan fitur, nilai tambah pedagogis bagi peserta didik dan santri, serta peta konsep ekosistem FIMA Learning ID. Bagian ini dikunci khusus bagi Superadmin.
         </p>
       </section>
 
@@ -76,14 +76,14 @@ export const SuperadminArchitectureDoc: React.FC = () => {
       <section className="rounded-2xl bg-white dark:bg-[#0E1B33] border border-[#DCE4F0] dark:border-[#1E335A] p-6 space-y-5">
         <div className="flex items-center gap-2 text-sm font-bold text-[#0B1730] dark:text-white">
           <BookOpen className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
-          <span>02. Fitur Utama yang Tersedia di FIMA Learning</span>
+          <span>02. Fitur Utama yang Tersedia di FIMA Learning ID</span>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
           {[
             {
               title: `Kurikulum Runut (${mathCount} Bab MTK + ${physicsCount} Bab Fisika)`,
-              desc: 'Mulai dari Pengantar Konsep Dasar SD hingga SMP Kelas VII–IX (Semester Ganjil & Genap) dilengkapi Inti Cepat, Contoh Bertahap, Tips, dan Keterkaitan Lanjutan.',
+              desc: 'Mulai dari Pengantar Konsep Dasar SD (15 soal bertingkat) hingga SMP Kelas 7–9 secara runut per Bab sesuai Buku Kurikulum Merdeka Kemendikdasmen (tanpa pembagian semester).',
             },
             {
               title: `${totalQuestions} Soal, Kuis, Tryout TKA & Video Pembahasan`,
@@ -121,7 +121,7 @@ export const SuperadminArchitectureDoc: React.FC = () => {
       <section className="rounded-2xl bg-white dark:bg-[#0E1B33] border border-[#DCE4F0] dark:border-[#1E335A] p-6 space-y-4">
         <div className="flex items-center gap-2 text-sm font-bold text-[#0B1730] dark:text-white">
           <Award className="w-4 h-4 text-[#D97706] dark:text-[#FBBF24]" />
-          <span>03. Keunggulan Belajar Melalui FIMA Learning</span>
+          <span>03. Keunggulan Belajar Melalui FIMA Learning ID</span>
         </div>
 
         <div className="grid md:grid-cols-2 gap-4 text-xs">
@@ -161,7 +161,7 @@ export const SuperadminArchitectureDoc: React.FC = () => {
       <section className="rounded-2xl bg-white dark:bg-[#0E1B33] border border-[#DCE4F0] dark:border-[#1E335A] p-6 space-y-4">
         <div className="flex items-center gap-2 text-sm font-bold text-[#0B1730] dark:text-white">
           <Network className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <span>04. Peta Konsep Ekosistem Website FIMA Learning</span>
+          <span>04. Peta Konsep Ekosistem Website FIMA Learning ID</span>
         </div>
 
         <div className="rounded-xl bg-[#071124] border border-[#1E3A6E] p-4 overflow-x-auto">
@@ -169,7 +169,7 @@ export const SuperadminArchitectureDoc: React.FC = () => {
             viewBox="0 0 920 460"
             className="w-full min-w-[680px] h-auto"
             role="img"
-            aria-label="Peta Konsep Website FIMA Learning"
+            aria-label="Peta Konsep Website FIMA Learning ID"
           >
             {/* Connector Lines from Central Hub (460, 230) */}
             <g stroke="#38BDF8" strokeWidth="2" strokeOpacity="0.55" fill="none">

@@ -1555,7 +1555,7 @@ export const DEFAULT_GREETING_BANNERS: GreetingBannerItem[] = [
     message:
       'Tetap semangat menguasai Matematika dan IPA Fisika dengan pembahasan bertahap, simulasi interaktif, dan latihan terarah.',
     categoryLabel: 'Ucapan Selamat',
-    imageUrl: '/src/assets/images/greeting_prestasi_tka_1797438584429.jpg',
+    imageUrl: '/src/assets/images/greeting_santriwati_tka_1798018240546.jpg',
     isActive: true,
     displayOrder: 1,
     createdByUid: 'system',
@@ -1622,7 +1622,7 @@ function mapDocToGreetingBanner(id: string, data: Record<string, unknown>): Gree
     message: String(data.message || ''),
     categoryLabel: String(data.categoryLabel || 'Ucapan Selamat'),
     imageUrl: String(
-      data.imageUrl || '/src/assets/images/greeting_prestasi_tka_1797438584429.jpg'
+      data.imageUrl || '/src/assets/images/greeting_santriwati_tka_1798018240546.jpg'
     ),
     isActive: data.isActive !== false,
     displayOrder: Number(data.displayOrder || 0),
@@ -1784,6 +1784,7 @@ const ALLOWED_VISITOR_PAGE_KEYS = new Set<VisitorPageKey>([
   'esurvey',
   'glosarium',
   'donasi',
+  'forum',
   'login',
   'pengguna',
   'superadmin',
@@ -2003,3 +2004,365 @@ export async function fetchVisitorCountryStats(
   }
 }
 
+// ==================== NAMED VISITOR STATS (TOP 5 HARIAN / MINGGUAN / BULANAN / SEMUA) ====================
+
+const VISITOR_NAME_STORAGE_KEY = 'fima_visitor_name_v1';
+const VISITOR_PROFILES_CACHE_KEY = 'fima_visitor_profiles_cache_v1';
+const VISITOR_NAMED_SESSION_KEY = 'fima_named_visit_session_v1';
+
+export interface PeriodKeys {
+  dailyKey: string;
+  weeklyKey: string;
+  monthlyKey: string;
+}
+
+/**
+ * Returns WIB (UTC+7) period keys so daily/weekly/monthly resets happen at midnight Indonesia time.
+ */
+export function getWibPeriodKeys(date: Date = new Date()): PeriodKeys {
+  const wibMs = date.getTime() + 7 * 60 * 60 * 1000;
+  const wib = new Date(wibMs);
+  const year = wib.getUTCFullYear();
+  const month = String(wib.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(wib.getUTCDate()).padStart(2, '0');
+
+  // ISO-8601 week calculation in UTC over shifted WIB date
+  const temp = new Date(Date.UTC(year, wib.getUTCMonth(), wib.getUTCDate()));
+  const dayNum = temp.getUTCDay() || 7;
+  temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((temp.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  const isoYear = temp.getUTCFullYear();
+
+  return {
+    dailyKey: `${year}-${month}-${day}`,
+    weeklyKey: `${isoYear}-W${String(weekNo).padStart(2, '0')}`,
+    monthlyKey: `${year}-${month}`,
+  };
+}
+
+export function getSavedVisitorName(): string {
+  try {
+    return (localStorage.getItem(VISITOR_NAME_STORAGE_KEY) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export function saveVisitorNameLocal(rawName: string): string {
+  const cleaned = rawName.replace(/\s+/g, ' ').trim().slice(0, 60);
+  try {
+    if (cleaned.length >= 2) {
+      localStorage.setItem(VISITOR_NAME_STORAGE_KEY, cleaned);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return cleaned;
+}
+
+export function toVisitorProfileId(rawName: string): string {
+  const normalized = rawName
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+
+  if (normalized.length >= 2) {
+    return normalized;
+  }
+
+  // Fallback deterministic ASCII hash for non-latin names
+  let hash = 0;
+  for (let i = 0; i < rawName.length; i += 1) {
+    hash = (hash * 31 + rawName.charCodeAt(i)) >>> 0;
+  }
+  return `v-${hash.toString(36).slice(0, 10).padStart(4, '0')}`;
+}
+
+export function loadLocalVisitorProfiles(): import('../types').VisitorProfileRecord[] {
+  try {
+    const raw = localStorage.getItem(VISITOR_PROFILES_CACHE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as import('../types').VisitorProfileRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalVisitorProfiles(list: import('../types').VisitorProfileRecord[]): void {
+  try {
+    localStorage.setItem(VISITOR_PROFILES_CACHE_KEY, JSON.stringify(list.slice(0, 100)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function recordNamedVisitorVisit(
+  rawName: string,
+  pageKey: VisitorPageKey,
+  isOnline: boolean,
+  forceIncrement = false
+): Promise<import('../types').VisitorProfileRecord | null> {
+  const displayName = rawName.replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (displayName.length < 2) return null;
+
+  const safePage: VisitorPageKey = ALLOWED_VISITOR_PAGE_KEYS.has(pageKey)
+    ? pageKey
+    : 'beranda';
+  const visitorId = toVisitorProfileId(displayName);
+  const { dailyKey, weeklyKey, monthlyKey } = getWibPeriodKeys();
+
+  // Deduplicate automatic increments to once per session per visitor name & day
+  const sessionToken = `${visitorId}:${dailyKey}`;
+  let shouldIncrement = forceIncrement;
+  if (!shouldIncrement) {
+    try {
+      const seen = sessionStorage.getItem(VISITOR_NAMED_SESSION_KEY);
+      if (seen !== sessionToken) {
+        sessionStorage.setItem(VISITOR_NAMED_SESSION_KEY, sessionToken);
+        shouldIncrement = true;
+      }
+    } catch {
+      shouldIncrement = true;
+    }
+  } else {
+    try {
+      sessionStorage.setItem(VISITOR_NAMED_SESSION_KEY, sessionToken);
+    } catch {
+      // ignore
+    }
+  }
+
+  saveVisitorNameLocal(displayName);
+  const { countryCode } = await resolveVisitorGeoCountry();
+  const safeCountry = /^[A-Z]{2}$/.test(countryCode) ? countryCode : 'ID';
+  const inc = shouldIncrement ? 1 : 0;
+
+  // Update local cache immediately
+  const local = loadLocalVisitorProfiles();
+  const idx = local.findIndex((item) => item.id === visitorId);
+  let nextLocalRecord: import('../types').VisitorProfileRecord;
+  if (idx >= 0) {
+    const prev = local[idx];
+    nextLocalRecord = {
+      id: visitorId,
+      displayName,
+      countryCode: safeCountry,
+      totalVisits: Math.max(1, prev.totalVisits + inc),
+      dailyKey,
+      dailyVisits:
+        prev.dailyKey === dailyKey ? Math.max(1, prev.dailyVisits + inc) : 1,
+      weeklyKey,
+      weeklyVisits:
+        prev.weeklyKey === weeklyKey ? Math.max(1, prev.weeklyVisits + inc) : 1,
+      monthlyKey,
+      monthlyVisits:
+        prev.monthlyKey === monthlyKey ? Math.max(1, prev.monthlyVisits + inc) : 1,
+      lastPage: safePage,
+      updatedAtIso: new Date().toISOString(),
+    };
+    local[idx] = nextLocalRecord;
+  } else {
+    nextLocalRecord = {
+      id: visitorId,
+      displayName,
+      countryCode: safeCountry,
+      totalVisits: 1,
+      dailyKey,
+      dailyVisits: 1,
+      weeklyKey,
+      weeklyVisits: 1,
+      monthlyKey,
+      monthlyVisits: 1,
+      lastPage: safePage,
+      updatedAtIso: new Date().toISOString(),
+    };
+    local.push(nextLocalRecord);
+  }
+  saveLocalVisitorProfiles(local);
+
+  if (!isOnline) return nextLocalRecord;
+
+  const profileRef = doc(db, 'visitorProfiles', visitorId);
+  try {
+    const snap = await getDoc(profileRef);
+    if (!snap.exists()) {
+      await setDoc(profileRef, {
+        id: visitorId,
+        displayName,
+        countryCode: safeCountry,
+        totalVisits: 1,
+        dailyKey,
+        dailyVisits: 1,
+        weeklyKey,
+        weeklyVisits: 1,
+        monthlyKey,
+        monthlyVisits: 1,
+        lastPage: safePage,
+        updatedAt: serverTimestamp(),
+      });
+      return nextLocalRecord;
+    }
+
+    const data = snap.data();
+    const prevTotal = Math.max(1, Math.round(Number(data.totalVisits || 1)));
+    const prevDailyKey = String(data.dailyKey || '');
+    const prevDaily = Math.max(1, Math.round(Number(data.dailyVisits || 1)));
+    const prevWeeklyKey = String(data.weeklyKey || '');
+    const prevWeekly = Math.max(1, Math.round(Number(data.weeklyVisits || 1)));
+    const prevMonthlyKey = String(data.monthlyKey || '');
+    const prevMonthly = Math.max(1, Math.round(Number(data.monthlyVisits || 1)));
+
+    const computedDaily =
+      prevDailyKey === dailyKey ? prevDaily + inc : 1;
+    const computedWeekly =
+      prevWeeklyKey === weeklyKey ? prevWeekly + inc : 1;
+    const computedMonthly =
+      prevMonthlyKey === monthlyKey ? prevMonthly + inc : 1;
+    const computedTotal = prevTotal + inc;
+
+    // Skip no-op Firestore write if nothing changed
+    if (
+      inc === 0 &&
+      prevDailyKey === dailyKey &&
+      prevWeeklyKey === weeklyKey &&
+      prevMonthlyKey === monthlyKey &&
+      String(data.displayName || '') === displayName &&
+      String(data.lastPage || '') === safePage
+    ) {
+      return {
+        ...nextLocalRecord,
+        totalVisits: prevTotal,
+        dailyVisits: prevDaily,
+        weeklyVisits: prevWeekly,
+        monthlyVisits: prevMonthly,
+      };
+    }
+
+    await updateDoc(profileRef, {
+      displayName,
+      countryCode: safeCountry,
+      totalVisits: computedTotal,
+      dailyKey,
+      dailyVisits: computedDaily,
+      weeklyKey,
+      weeklyVisits: computedWeekly,
+      monthlyKey,
+      monthlyVisits: computedMonthly,
+      lastPage: safePage,
+      updatedAt: serverTimestamp(),
+    });
+
+    const syncedRecord: import('../types').VisitorProfileRecord = {
+      id: visitorId,
+      displayName,
+      countryCode: safeCountry,
+      totalVisits: computedTotal,
+      dailyKey,
+      dailyVisits: computedDaily,
+      weeklyKey,
+      weeklyVisits: computedWeekly,
+      monthlyKey,
+      monthlyVisits: computedMonthly,
+      lastPage: safePage,
+      updatedAtIso: new Date().toISOString(),
+    };
+    const merged = loadLocalVisitorProfiles().filter((item) => item.id !== visitorId);
+    merged.push(syncedRecord);
+    saveLocalVisitorProfiles(merged);
+    return syncedRecord;
+  } catch (err) {
+    console.warn('Gagal menyimpan statistik nama pengunjung:', err);
+    return nextLocalRecord;
+  }
+}
+
+export async function fetchVisitorProfiles(
+  isOnline: boolean
+): Promise<import('../types').VisitorProfileRecord[]> {
+  const local = loadLocalVisitorProfiles();
+  if (!isOnline) {
+    return [...local].sort((a, b) => b.totalVisits - a.totalVisits);
+  }
+
+  try {
+    const q = query(
+      collection(db, 'visitorProfiles'),
+      where('totalVisits', '>=', 1),
+      limit(120)
+    );
+    const snap = await getDocs(q);
+    const list: import('../types').VisitorProfileRecord[] = snap.docs
+      .map((d) => {
+        const data = d.data();
+        const ts = data.updatedAt as { toDate?: () => Date } | undefined;
+        const page = String(data.lastPage || 'beranda') as VisitorPageKey;
+        return {
+          id: String(data.id || d.id),
+          displayName: String(data.displayName || d.id).slice(0, 60),
+          countryCode: String(data.countryCode || 'ID').slice(0, 2).toUpperCase(),
+          totalVisits: Math.max(1, Number(data.totalVisits || 1)),
+          dailyKey: String(data.dailyKey || ''),
+          dailyVisits: Math.max(0, Number(data.dailyVisits || 0)),
+          weeklyKey: String(data.weeklyKey || ''),
+          weeklyVisits: Math.max(0, Number(data.weeklyVisits || 0)),
+          monthlyKey: String(data.monthlyKey || ''),
+          monthlyVisits: Math.max(0, Number(data.monthlyVisits || 0)),
+          lastPage: ALLOWED_VISITOR_PAGE_KEYS.has(page) ? page : 'beranda',
+          updatedAtIso: ts?.toDate ? ts.toDate().toISOString() : new Date().toISOString(),
+        };
+      })
+      .sort((a, b) => b.totalVisits - a.totalVisits);
+
+    saveLocalVisitorProfiles(list);
+    return list;
+  } catch (err) {
+    console.warn('Gagal memuat 5 besar pengunjung dari cloud, memakai cache:', err);
+    return [...local].sort((a, b) => b.totalVisits - a.totalVisits);
+  }
+}
+
+export function getTopVisitorsByPeriod(
+  profiles: import('../types').VisitorProfileRecord[],
+  period: import('../types').VisitorPeriodKey,
+  maxItems = 5
+): Array<import('../types').VisitorProfileRecord & { periodCount: number }> {
+  const { dailyKey, weeklyKey, monthlyKey } = getWibPeriodKeys();
+
+  const mapped = profiles
+    .map((p) => {
+      if (period === 'harian') {
+        return {
+          ...p,
+          periodCount: p.dailyKey === dailyKey ? p.dailyVisits : 0,
+        };
+      }
+      if (period === 'mingguan') {
+        return {
+          ...p,
+          periodCount: p.weeklyKey === weeklyKey ? p.weeklyVisits : 0,
+        };
+      }
+      if (period === 'bulanan') {
+        return {
+          ...p,
+          periodCount: p.monthlyKey === monthlyKey ? p.monthlyVisits : 0,
+        };
+      }
+      return {
+        ...p,
+        periodCount: p.totalVisits,
+      };
+    })
+    .filter((item) => item.periodCount > 0)
+    .sort((a, b) => {
+      if (b.periodCount !== a.periodCount) return b.periodCount - a.periodCount;
+      return b.updatedAtIso.localeCompare(a.updatedAtIso);
+    });
+
+  return mapped.slice(0, maxItems);
+}

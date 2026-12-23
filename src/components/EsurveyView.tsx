@@ -349,7 +349,7 @@ export const EsurveyView: React.FC<EsurveyViewProps> = ({
               </h2>
               <p className="text-sm text-[#4A5B7C] dark:text-[#CBD8F0] leading-relaxed">
                 {submitSuccess.synced
-                  ? 'Terima kasih santri/peserta didik Pondok Pesantren Ar-Robbani Wanasaba. Jawaban beserta ringkasan statistik belajar FIMA Learning kamu telah dikirim secara anonim ke server dan hanya dapat dianalisis oleh Superadmin.'
+                  ? 'Terima kasih santri/peserta didik Pondok Pesantren Ar-Robbani Wanasaba. Jawaban beserta ringkasan statistik belajar FIMA Learning ID kamu telah dikirim secara anonim ke server dan hanya dapat dianalisis oleh Superadmin.'
                   : 'Kamu sedang dalam mode offline. Jawaban e-survey anonim sudah tersimpan aman di perangkat ini dan akan dikirim otomatis ke server begitu internet tersambung.'}
               </p>
               <div className="text-xs font-mono-num text-[#64748B] dark:text-[#9CB0D4]">
@@ -388,7 +388,7 @@ export const EsurveyView: React.FC<EsurveyViewProps> = ({
                   Bagian 1 · Profil Anonim Responden (Tanpa Nama &amp; Email)
                 </div>
                 <h2 className="text-lg font-bold text-[#0B1730] dark:text-white">
-                  Data Dasar &amp; Statistik Belajar Website FIMA Learning
+                  Data Dasar &amp; Statistik Belajar Website FIMA Learning ID
                 </h2>
               </div>
 
@@ -469,7 +469,7 @@ export const EsurveyView: React.FC<EsurveyViewProps> = ({
                   <div className="text-xs font-bold text-[#0B1730] dark:text-white flex items-center gap-1.5">
                     <TrendingUp className="w-4 h-4 text-[#1D4ED8] dark:text-[#38BDF8]" />
                     <span>
-                      Statistik Belajarmu di Website FIMA Learning (Terlampir Anonim untuk Analisis)
+                      Statistik Belajarmu di Website FIMA Learning ID (Terlampir Anonim untuk Analisis)
                     </span>
                   </div>
                   <span className="text-[11px] text-[#64748B] dark:text-[#9CB0D4]">
@@ -519,7 +519,7 @@ export const EsurveyView: React.FC<EsurveyViewProps> = ({
                     Bagian 2 · 15 Butir Pernyataan Tervalidasi Ahli
                   </div>
                   <h2 className="text-lg font-bold text-[#0B1730] dark:text-white">
-                    Penilaian Pengalaman Belajar Selama Liburan di FIMA Learning
+                    Penilaian Pengalaman Belajar Selama Liburan di FIMA Learning ID
                   </h2>
                   <p className="text-xs text-[#64748B] dark:text-[#9CB0D4]">
                     Pilih angka 1 sampai 5 sesuai kenyataan yang kamu rasakan: 1 (Sangat Tidak Setuju), 2 (Tidak Setuju), 3 (Cukup Setuju), 4 (Setuju), 5 (Sangat Setuju).
@@ -790,7 +790,7 @@ export const EsurveyView: React.FC<EsurveyViewProps> = ({
                 Belum Ada Responden yang Cocok / Tersimpan di Cloud
               </div>
               <p className="text-xs sm:text-sm text-[#4A5B7C] dark:text-[#CBD8F0] max-w-lg mx-auto">
-                Saat santri Pondok Pesantren Ar-Robbani Wanasaba mengisi form E-Survey, seluruh hasil lengkap beserta analisis korelasi statistik belajar FIMA Learning akan muncul otomatis di dasbor ini.
+                Saat santri Pondok Pesantren Ar-Robbani Wanasaba mengisi form E-Survey, seluruh hasil lengkap beserta analisis korelasi statistik belajar FIMA Learning ID akan muncul otomatis di dasbor ini.
               </p>
             </div>
           ) : (
@@ -964,7 +964,7 @@ export const EsurveyView: React.FC<EsurveyViewProps> = ({
                     Perbandingan Berdasarkan Kelas, Jenis Kelamin &amp; Intensitas Belajar Liburan
                   </h3>
                   <p className="text-xs text-[#64748B] dark:text-[#9CB0D4]">
-                    Menghubungkan rerata skor 5 aspek E-Survey dengan rerata nilai kuis aktual di website FIMA Learning per kelompok responden.
+                    Menghubungkan rerata skor 5 aspek E-Survey dengan rerata nilai kuis aktual di website FIMA Learning ID per kelompok responden.
                   </p>
                 </div>
 

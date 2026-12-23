@@ -39,7 +39,7 @@ export const GreetingCarouselBanner: React.FC<GreetingCarouselBannerProps> = ({
 
   return (
     <section
-      aria-label="Ucapan Selamat FIMA Learning"
+      aria-label="Ucapan Selamat FIMA Learning ID"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       className="relative rounded-2xl overflow-hidden border border-[#DCE4F0] dark:border-[#1E335A] bg-[#0B1936]"
@@ -72,7 +72,11 @@ export const GreetingCarouselBanner: React.FC<GreetingCarouselBannerProps> = ({
                   </div>
                 )}
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#060E20]/95 via-[#071124]/55 to-[#071124]/15 flex flex-col justify-end p-5 sm:p-7 md:p-8">
+                <div
+                  className={`absolute inset-0 bg-gradient-to-t from-[#060E20]/95 via-[#071124]/55 to-[#071124]/15 flex flex-col justify-end py-5 sm:py-7 md:py-8 ${
+                    count > 1 ? 'px-14 sm:px-16' : 'px-5 sm:px-7 md:px-8'
+                  }`}
+                >
                   <div className="max-w-3xl space-y-2 text-white">
                     <div className="flex items-center gap-2 text-xs font-semibold text-[#FBBF24]">
                       <span>{banner.categoryLabel || 'Ucapan Selamat'}</span>

@@ -22,6 +22,7 @@ import { LOCAL_LAB_DEMOS } from '../data/localLabDemos';
 import { TOPIC_ENRICHMENT } from '../data/topicEnrichment';
 import { fetchAllMaterialReviews } from '../services/learningEngine';
 import {
+  DifficultyLevel,
   LearningTopic,
   MaterialReviewRecord,
   QuestionItem,
@@ -35,6 +36,7 @@ import { ConceptIllustration } from './ConceptIllustration';
 import { LocalLabAnimation } from './LocalLabAnimation';
 import { MathFormula, MathText } from './MathText';
 import { StepByStepSolution } from './StepByStepSolution';
+import { TieredLearningGuide } from './TieredLearningGuide';
 import { TopicIcon } from './TopicIcon';
 import { VideoPembahasanPlayer } from './VideoPembahasanPlayer';
 import { VoiceNarrationBar } from './VoiceNarrationBar';
@@ -77,11 +79,19 @@ export const TopicDetailAndQuiz: React.FC<TopicDetailAndQuizProps> = ({
     isDiagnostic ? 'asesmen' : initialMode === 'overview' ? 'kuis' : initialMode
   );
 
+  const [difficultyFilter, setDifficultyFilter] = useState<'all' | DifficultyLevel>('all');
+
   const topicTkaQuestions = topic ? topic.questions.filter((q) => q.isTka) : [];
+  const tierFilteredQuestions =
+    topic && quizMode === 'latihan' && difficultyFilter !== 'all'
+      ? topic.questions.filter((q) => q.difficulty === difficultyFilter)
+      : topic?.questions || [];
   const activeQuestions: QuestionItem[] = isDiagnostic
     ? diagnosticQuestions || []
     : quizMode === 'tka' && topicTkaQuestions.length > 0
     ? topicTkaQuestions
+    : tierFilteredQuestions.length > 0
+    ? tierFilteredQuestions
     : topic?.questions || [];
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -133,6 +143,7 @@ export const TopicDetailAndQuiz: React.FC<TopicDetailAndQuizProps> = ({
     setElapsedSeconds(0);
     setResultSummary(null);
     setVideoModalState(null);
+    setDifficultyFilter('all');
   }, [topic?.id, isDiagnostic, initialMode]);
 
   useEffect(() => {
@@ -143,7 +154,8 @@ export const TopicDetailAndQuiz: React.FC<TopicDetailAndQuizProps> = ({
     return () => window.clearInterval(timer);
   }, [viewMode]);
 
-  const startSession = (mode: QuizMode) => {
+  const startSession = (mode: QuizMode, level: 'all' | DifficultyLevel = 'all') => {
+    setDifficultyFilter(level);
     setQuizMode(mode);
     setCurrentIndex(0);
     setAnswers({});
@@ -353,9 +365,34 @@ export const TopicDetailAndQuiz: React.FC<TopicDetailAndQuizProps> = ({
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-transparent hover:bg-white/10 text-[#93C5FD] border border-[#2D5194] font-medium text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <FlaskConical className="w-4 h-4" />
-                  Simulasi Interaktif
+                  Uji Simulasi
                 </button>
               </div>
+              <p className="text-[11px] sm:text-xs text-[#93C5FD]/95 leading-relaxed">
+                Mulai pelan dari <strong>Level 1 (Sangat Mudah)</strong> — tidak perlu langsung hafal rumus!
+              </p>
+              {topic.id === 'mtk-sd-0-dasar' && (
+                <div className="pt-2 border-t border-[#1E3A6E] flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-semibold text-[#93C5FD] mr-1">
+                    Latihan Bertingkat SD → SMP:
+                  </span>
+                  {(
+                    [
+                      { id: 'dasar', label: 'Level 1 · Mudah', count: topic.questions.filter((q) => q.difficulty === 'dasar').length },
+                      { id: 'menengah', label: 'Level 2 · Sedang', count: topic.questions.filter((q) => q.difficulty === 'menengah').length },
+                      { id: 'lanjutan', label: 'Level 3 · Jembatan SMP', count: topic.questions.filter((q) => q.difficulty === 'lanjutan').length },
+                    ] as const
+                  ).map((tier) => (
+                    <button
+                      key={tier.id}
+                      onClick={() => startSession('latihan', tier.id)}
+                      className="px-3 py-1.5 rounded-lg bg-[#132D5E] hover:bg-[#1E4080] text-[#E2E8F0] border border-[#2D5194] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+                    >
+                      {tier.label} ({tier.count})
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Key Formulas */}
@@ -377,6 +414,19 @@ export const TopicDetailAndQuiz: React.FC<TopicDetailAndQuizProps> = ({
             </div>
           </div>
         </section>
+
+        {/* Panduan 3 Level Bertahap Ramah Santri (Sangat Mudah -> Sedang -> Tinggi) */}
+        <TieredLearningGuide
+          key={topic.id}
+          topicId={topic.id}
+          topicTitle={topic.title}
+          questionCounts={{
+            dasar: topic.questions.filter((q) => q.difficulty === 'dasar').length,
+            menengah: topic.questions.filter((q) => q.difficulty === 'menengah').length,
+            lanjutan: topic.questions.filter((q) => q.difficulty === 'lanjutan').length,
+          }}
+          onStartLevelPractice={(level) => startSession('latihan', level)}
+        />
 
         {/* Cara Super Simpel, Alur Tanpa Loncat & Animasi Praktikum Berbasis Potensi Lokal */}
         {(() => {
@@ -1027,6 +1077,46 @@ export const TopicDetailAndQuiz: React.FC<TopicDetailAndQuizProps> = ({
           </div>
         </div>
 
+        {/* Tiered Difficulty Filter in Practice Mode */}
+        {quizMode === 'latihan' && topic && topic.questions.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-medium text-[#4A5B7C] dark:text-[#9CB0D4]">
+              {topic.id === 'mtk-sd-0-dasar'
+                ? 'Pilih Tingkat Latihan Matematika SD → SMP:'
+                : 'Filter Tingkat Kesulitan:'}
+            </span>
+            <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#E8EEF7] dark:bg-[#0E1B33] border border-[#DCE4F0] dark:border-[#1E335A]">
+              {(
+                [
+                  { id: 'all' as const, label: 'Semua Level', count: topic.questions.length },
+                  { id: 'dasar' as const, label: 'Level 1 · Mudah', count: topic.questions.filter((item) => item.difficulty === 'dasar').length },
+                  { id: 'menengah' as const, label: 'Level 2 · Sedang', count: topic.questions.filter((item) => item.difficulty === 'menengah').length },
+                  {
+                    id: 'lanjutan' as const,
+                    label: topic.id === 'mtk-sd-0-dasar' ? 'Level 3 · Jembatan SMP' : 'Level 3 · Tinggi',
+                    count: topic.questions.filter((item) => item.difficulty === 'lanjutan').length,
+                  },
+                ]
+              )
+                .filter((tier) => tier.count > 0)
+                .map((tier) => (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    onClick={() => startSession('latihan', tier.id)}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+                      difficultyFilter === tier.id
+                        ? 'bg-[#0B1936] dark:bg-[#2563EB] text-white'
+                        : 'text-[#354B73] dark:text-[#9CB0D4]'
+                    }`}
+                  >
+                    {tier.label} ({tier.count})
+                  </button>
+                ))}
+            </div>
+          </div>
+        )}
+
         {/* Progress Bar */}
         <div className="h-2 w-full rounded-full bg-[#E2E8F0] dark:bg-[#152544] overflow-hidden">
           <div
@@ -1123,7 +1213,7 @@ export const TopicDetailAndQuiz: React.FC<TopicDetailAndQuizProps> = ({
               <div className="grid sm:grid-cols-2 gap-4 text-xs">
                 <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#091428] border border-[#E2E8F0] dark:border-[#1E335A] p-4 space-y-1">
                   <div className="font-semibold text-[#B45309] dark:text-[#FBBF24]">
-                    Tips Memahami Konsep
+                    Petunjuk Bahasa Mudah
                   </div>
                   <p className="text-[#475569] dark:text-[#9CB0D4] leading-relaxed">
                     <MathText text={q.conceptTip} />
@@ -1420,7 +1510,7 @@ export const TopicDetailAndQuiz: React.FC<TopicDetailAndQuizProps> = ({
                     <StepByStepSolution question={q} defaultRevealAll />
                     <div>
                       <span className="font-semibold text-[#B45309] dark:text-[#FBBF24]">
-                        Tips Belajar Konsep:{' '}
+                        Petunjuk Bahasa Mudah:{' '}
                       </span>
                       <span className="text-[#334155] dark:text-[#CBD8F0] leading-relaxed">
                         <MathText text={q.conceptTip} />

@@ -46,7 +46,7 @@ const JOY_CONTENT: Record<
         title: 'Salah Itu Tanda Otak Sedang Membangun Jalan Baru',
         description:
           'Ilmuwan sekelas Einstein dan Ibnu al-Haytham pun ratusan kali salah hitung. Tidak apa-apa salah saat latihan—cukup cek langkah ke berapa yang meleset.',
-        example: 'Setiap soal di FIMA Learning punya 5 langkah runut dari Konsep Inti hingga Kesimpulan.',
+        example: 'Setiap soal di FIMA Learning ID punya 5 langkah runut dari Konsep Inti hingga Kesimpulan.',
       },
       {
         number: '04',
@@ -102,7 +102,7 @@ const JOY_CONTENT: Record<
   'praktikum-lokal': {
     heading: 'Ubah Meja Belajar Jadi Lab Seru dengan Barang di Rumah',
     subtitle:
-      'Semua 35 bab di FIMA Learning dilengkapi animasi praktikum interaktif memakai alat sederhana di sekitar kita.',
+      'Semua 35 bab di FIMA Learning ID dilengkapi animasi praktikum interaktif memakai alat sederhana di sekitar kita.',
     items: [
       {
         number: '01',

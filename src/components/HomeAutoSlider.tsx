@@ -56,7 +56,7 @@ const SLIDE_ITEMS: SliderCardItem[] = [
   {
     id: 'donasi-ovo',
     tag: 'Donasi Sukarela · Akun OVO / QRIS',
-    title: 'Dukung FIMA Learning Tetap Gratis & Bebas Iklan Melalui Donasi OVO.',
+    title: 'Dukung FIMA Learning ID Tetap Gratis & Bebas Iklan Melalui Donasi OVO.',
     description:
       'Donasi bersifat 100% sukarela tanpa paksaan. Kontribusi Anda membantu menjaga server pembelajaran, video pembahasan bertahap, serta simulasi interaktif tetap terbuka bagi pelajar di seluruh pelosok.',
     highlightNote: 'Bisa scan QR Code langsung atau unggah QR OVO.',
@@ -70,7 +70,7 @@ const MOTIVATIONAL_QUOTES: { quote: string; author: string }[] = [
   {
     quote:
       'Tidak ada soal yang terlalu sulit ketika dipecah menjadi langkah-langkah kecil yang jelas dan runut.',
-    author: 'Pesan Belajar FIMA Learning',
+    author: 'Pesan Belajar FIMA Learning ID',
   },
   {
     quote:

@@ -513,7 +513,7 @@ export const EXTRA_CHAPTER_LESSONS: Record<string, ChapterLessonPlan> = {
       'Menentukan ukuran penyebaran data: jangkauan, kuartil ($Q_1, Q_2, Q_3$), dan jangkauan interkuartil.',
     ],
     prerequisiteSummary:
-      'Kuasai membaca diagram dan tabel frekuensi dasar dari Kelas VII Semester Genap.',
+      'Kuasai membaca diagram dan tabel frekuensi dasar dari Kelas VII Bab 6 (Data dan Diagram).',
     stages: [
       {
         stageNumber: 1,
@@ -1126,5 +1126,68 @@ export const EXTRA_CHAPTER_LESSONS: Record<string, ChapterLessonPlan> = {
       'Menyamakan posisi $I_p/I_s$ dengan $V_p/V_s$—padahal pada transformator, perbandingan arus terbalik ($I_s/I_p = V_p/V_s$).',
     mediaGuide:
       'Putar video pembahasan soal TKA Transformator yang digabung dengan hambatan lampu Hukum Ohm pada akhir bab ini.',
+  },
+  'fis-viii-6-struktur-bumi': {
+    topicId: 'fis-viii-6-struktur-bumi',
+    learningObjectives: [
+      'Menjelaskan susunan lapisan dalam Bumi beserta wujud fisik masing-masing lapisan.',
+      'Membedakan tiga jenis pergerakan lempeng tektonik (konvergen, divergen, transform) dan kaitannya dengan gempa serta gunung berapi di Indonesia.',
+      'Menghitung jarak episentrum gempa menggunakan rumus Laska dan selisih waktu tiba gelombang seismik P serta S.',
+    ],
+    prerequisiteSummary:
+      'Pastikan kamu telah memahami perbedaan gelombang longitudinal dan transversal serta perhitungan dasar jarak $s = v \\cdot t$ dari bab sebelumnya.',
+    stages: [
+      {
+        stageNumber: 1,
+        title: 'Lapisan Penyusun Struktur Bumi',
+        explanation:
+          'Bumi tersusun berlapis-lapis seperti bawang: kerak bumi (tipis dan padat tempat kita berpijak), mantel bumi (lapisan tertebal dengan arus konveksi panas lambat), inti luar (cair dari besi-nikel yang membangkitkan medan magnet Bumi), dan inti dalam (padat akibat tekanan luar biasa).',
+        keyEquation: '\\text{Kerak} \\to \\text{Mantel (Astenosfer)} \\to \\text{Inti Luar (Cair)} \\to \\text{Inti Dalam (Padat)}',
+        highlightNote:
+          'Gabungan kerak bumi dan bagian paling atas mantel yang kaku membentuk litosfer yang terpecah menjadi lempeng-lempeng tektonik.',
+      },
+      {
+        stageNumber: 2,
+        title: 'Tiga Jenis Batas Lempeng Tektonik',
+        explanation:
+          'Arus konveksi di mantel menggerakkan lempeng beberapa sentimeter tiap tahun. Batas konvergen (bertumbukan) menghasilkan pegunungan lipatan dan zona subduksi, divergen (menjauh) membentuk kerak samudra baru, dan transform (bergeser menyamping) memicu sesar geser besar.',
+        keyEquation: '\\text{Konvergen (Bertemu)} \\;\\cdot\\; \\text{Divergen (Menjauh)} \\;\\cdot\\; \\text{Transform (Bergeser)}',
+        highlightNote:
+          'Indonesia terletak di pertemuan lempeng Indo-Australia, Eurasia, dan Pasifik—alasan utama negeri kita kaya tanah vulkanik sekaligus rawan gempa.',
+      },
+      {
+        stageNumber: 3,
+        title: 'Gelombang Seismik & Rumus Laska',
+        explanation:
+          'Energi patahnya batuan di hiposentrum menjalar sebagai gelombang Primer ($P$, longitudinal, paling cepat) dan Sekunder ($S$, transversal, lebih lambat dan tidak melewati cairan). Selisih waktu tiba keduanya di stasiun seismograf dapat dipakai menentukan jarak episentrum.',
+        keyEquation: '\\Delta = \\left((S - P) - 1\'\\right) \\times 1.000\\text{ km}',
+        highlightNote:
+          'Konversikan detik ke menit dengan pembagi $60$: contohnya $1\\text{ menit } 30\\text{ detik} = 1{,}5\\text{ menit}$, bukan $1{,}3\\text{ menit}$.',
+      },
+      {
+        stageNumber: 4,
+        title: 'Mitigasi Gempa Bumi & Gunung Berapi',
+        explanation:
+          'Setiap kenaikan $1$ skala magnitudo gempa berarti energi yang dilepaskan sekitar $31{,}6$ kali lebih besar. Saat merasakan guncangan di dalam ruangan, segera merunduk, lindungi kepala di bawah meja kokoh, dan berpegangan hingga guncangan reda.',
+        keyEquation: '\\text{Drop} \\to \\text{Cover} \\to \\text{Hold On}',
+        highlightNote:
+          'Jika berada di pesisir pantai dan terjadi gempa kuat lebih dari 30 detik atau air laut surut tiba-tiba, segera evakuasi menuju tempat tinggi.',
+      },
+    ],
+    workedExample: {
+      title: 'Contoh Terbimbing: Menghitung Jarak Episentrum Gempa',
+      problem:
+        'Gelombang $P$ tiba pukul $10.05\\text{.}15$ WIB dan gelombang $S$ tiba pukul $10.08\\text{.}45$ WIB di stasiun pencatat. Hitung jarak episentrum gempa!',
+      steps: [
+        'Hitung selisih waktu tiba: $S - P = 10.08\\text{.}45 - 10.05\\text{.}15 = 3\\text{ menit } 30\\text{ detik}$.',
+        'Ubah ke satuan menit desimal: $3\\text{ menit } + \\frac{30}{60}\\text{ menit} = 3{,}5\\text{ menit}$.',
+        'Masukkan ke rumus Laska: $\\Delta = (3{,}5 - 1) \\times 1.000\\text{ km} = 2{,}5 \\times 1.000 = 2.500\\text{ km}$.',
+      ],
+      finalAnswer: '$2.500\\text{ km}$',
+    },
+    commonPitfall:
+      'Menulis $2\\text{ menit } 30\\text{ detik}$ sebagai $2{,}3\\text{ menit}$—ingat $1\\text{ menit} = 60\\text{ detik}$, jadi $30\\text{ detik}$ adalah $0{,}5\\text{ menit}$.',
+    mediaGuide:
+      'Gunakan Simulasi Gelombang untuk melihat beda arah rambat gelombang longitudinal dan transversal, lalu kerjakan 2 soal TKA di akhir bab ini.',
   },
 };

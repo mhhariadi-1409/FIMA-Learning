@@ -12,6 +12,7 @@ import {
   Droplets,
   Gauge,
   Magnet,
+  Mountain,
   Orbit,
   Percent,
   Ruler,
@@ -191,6 +192,8 @@ const renderIconGlyph = (topicId: string, subject: SubjectId, iconClass: string)
       return <AudioWaveform className={iconClass} />;
     case 'fis-smp-5-cahaya-optik':
       return <PhysicsPrismSvg className={iconClass} />;
+    case 'fis-viii-6-struktur-bumi':
+      return <Mountain className={iconClass} />;
     case 'fis-ix-tekanan-zat':
       return <Droplets className={iconClass} />;
     case 'fis-ix-listrik-statis':

@@ -416,7 +416,7 @@ service cloud.firestore {
       return pv is map
         && pv.keys().hasOnly([
           'beranda', 'materi', 'relasi', 'simulasi', 'analitik', 'peringkat',
-          'esurvey', 'glosarium', 'donasi', 'login', 'pengguna', 'superadmin'
+          'esurvey', 'glosarium', 'donasi', 'forum', 'login', 'pengguna', 'superadmin'
         ])
         && (!('beranda' in pv) || isValidPageCount(pv.beranda))
         && (!('materi' in pv) || isValidPageCount(pv.materi))
@@ -427,6 +427,7 @@ service cloud.firestore {
         && (!('esurvey' in pv) || isValidPageCount(pv.esurvey))
         && (!('glosarium' in pv) || isValidPageCount(pv.glosarium))
         && (!('donasi' in pv) || isValidPageCount(pv.donasi))
+        && (!('forum' in pv) || isValidPageCount(pv.forum))
         && (!('login' in pv) || isValidPageCount(pv.login))
         && (!('pengguna' in pv) || isValidPageCount(pv.pengguna))
         && (!('superadmin' in pv) || isValidPageCount(pv.superadmin));
@@ -444,6 +445,79 @@ service cloud.firestore {
         && isValidString(data.countryName, 2, 80)
         && isValidPageCount(data.totalVisits)
         && isValidPageViewsMap(data.pageViews)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVisitorPageKey(k) {
+      return k in [
+        'beranda', 'materi', 'relasi', 'simulasi', 'analitik', 'peringkat',
+        'esurvey', 'glosarium', 'donasi', 'forum', 'login', 'pengguna', 'superadmin'
+      ];
+    }
+
+    function isValidVisitorProfile(data, visitorId) {
+      return data.keys().hasAll([
+          'id', 'displayName', 'countryCode', 'totalVisits',
+          'dailyKey', 'dailyVisits', 'weeklyKey', 'weeklyVisits',
+          'monthlyKey', 'monthlyVisits', 'lastPage', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'displayName', 'countryCode', 'totalVisits',
+          'dailyKey', 'dailyVisits', 'weeklyKey', 'weeklyVisits',
+          'monthlyKey', 'monthlyVisits', 'lastPage', 'updatedAt'
+        ])
+        && data.id == visitorId
+        && isValidId(data.id)
+        && data.id.size() >= 2
+        && data.id.size() <= 64
+        && isValidString(data.displayName, 2, 60)
+        && isValidCountryCode(data.countryCode)
+        && data.totalVisits is int && data.totalVisits >= 1 && data.totalVisits <= 10000000
+        && data.dailyKey is string && data.dailyKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.dailyVisits is int && data.dailyVisits >= 1 && data.dailyVisits <= 100000
+        && data.weeklyKey is string && data.weeklyKey.matches('^\\d{4}-W\\d{2}$')
+        && data.weeklyVisits is int && data.weeklyVisits >= 1 && data.weeklyVisits <= 1000000
+        && data.monthlyKey is string && data.monthlyKey.matches('^\\d{4}-\\d{2}$')
+        && data.monthlyVisits is int && data.monthlyVisits >= 1 && data.monthlyVisits <= 10000000
+        && isValidVisitorPageKey(data.lastPage)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSantriMediaUrl(url, mediaType) {
+      return isValidString(url, 8, 350000)
+        && (
+          url.matches('^https://.+') ||
+          (mediaType == 'foto' && url.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+        );
+    }
+
+    function isValidSantriMediaPost(data, postId, expectedGroup) {
+      return data.keys().hasAll([
+          'id', 'group', 'mediaType', 'title', 'caption', 'mediaUrl',
+          'authorName', 'authorClass', 'createdByKey', 'likesCount',
+          'isApproved', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'group', 'mediaType', 'title', 'caption', 'mediaUrl',
+          'authorName', 'authorClass', 'createdByKey', 'likesCount',
+          'isApproved', 'createdAt', 'updatedAt'
+        ])
+        && data.id == postId
+        && isValidId(data.id)
+        && data.id.size() <= 64
+        && data.group == expectedGroup
+        && (data.mediaType == 'foto' || data.mediaType == 'video')
+        && isValidString(data.title, 2, 100)
+        && isValidString(data.caption, 2, 320)
+        && isValidSantriMediaUrl(data.mediaUrl, data.mediaType)
+        && isValidString(data.authorName, 2, 60)
+        && isValidString(data.authorClass, 1, 40)
+        && isValidId(data.createdByKey)
+        && data.createdByKey.size() >= 2
+        && data.createdByKey.size() <= 128
+        && data.likesCount is int && data.likesCount >= 0 && data.likesCount <= 100000
+        && data.isApproved is bool
+        && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
 
@@ -734,6 +808,122 @@ service cloud.firestore {
         ]);
 
       allow delete: if isValidCountryCode(countryCode) && isSuperAdmin();
+    }
+
+    // Named visitor statistics for Top 5 Daily / Weekly / Monthly / All-Time leaderboard
+    match /visitorProfiles/{visitorId} {
+      allow get: if isValidId(visitorId) && visitorId.size() >= 2 && visitorId.size() <= 64;
+      allow list: if resource.data.totalVisits >= 1;
+
+      allow create: if isValidId(visitorId)
+        && visitorId.size() >= 2
+        && visitorId.size() <= 64
+        && isValidVisitorProfile(incoming(), visitorId)
+        && incoming().totalVisits <= 2
+        && incoming().dailyVisits <= 2
+        && incoming().weeklyVisits <= 2
+        && incoming().monthlyVisits <= 2
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(visitorId)
+        && visitorId.size() >= 2
+        && visitorId.size() <= 64
+        && isValidVisitorProfile(incoming(), visitorId)
+        && incoming().id == existing().id
+        && incoming().totalVisits >= existing().totalVisits
+        && incoming().totalVisits <= existing().totalVisits + 5
+        && (
+          (incoming().dailyKey != existing().dailyKey && incoming().dailyVisits == 1) ||
+          (incoming().dailyKey == existing().dailyKey && incoming().dailyVisits >= existing().dailyVisits && incoming().dailyVisits <= existing().dailyVisits + 5)
+        )
+        && (
+          (incoming().weeklyKey != existing().weeklyKey && incoming().weeklyVisits == 1) ||
+          (incoming().weeklyKey == existing().weeklyKey && incoming().weeklyVisits >= existing().weeklyVisits && incoming().weeklyVisits <= existing().weeklyVisits + 5)
+        )
+        && (
+          (incoming().monthlyKey != existing().monthlyKey && incoming().monthlyVisits == 1) ||
+          (incoming().monthlyKey == existing().monthlyKey && incoming().monthlyVisits >= existing().monthlyVisits && incoming().monthlyVisits <= existing().monthlyVisits + 5)
+        )
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'countryCode', 'totalVisits',
+          'dailyKey', 'dailyVisits', 'weeklyKey', 'weeklyVisits',
+          'monthlyKey', 'monthlyVisits', 'lastPage', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(visitorId) && isSuperAdmin();
+    }
+
+    // Segregated Photo & Video Forum strictly for Santriwan (Putra) only
+    match /santriwanMedia/{postId} {
+      allow get: if isValidId(postId) && postId.size() <= 64 && (existing().isApproved == true || isSuperAdmin());
+      allow list: if isSuperAdmin() || (resource.data.group == 'santriwan' && resource.data.isApproved == true);
+
+      allow create: if isValidId(postId)
+        && postId.size() <= 64
+        && isValidSantriMediaPost(incoming(), postId, 'santriwan')
+        && (!isSignedIn() || incoming().createdByKey == request.auth.uid)
+        && incoming().likesCount == 0
+        && incoming().isApproved == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(postId)
+        && postId.size() <= 64
+        && isValidSantriMediaPost(incoming(), postId, 'santriwan')
+        && incoming().id == existing().id
+        && incoming().group == existing().group
+        && incoming().createdByKey == existing().createdByKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'caption', 'isApproved', 'updatedAt'
+          ])) ||
+          (
+            existing().isApproved == true
+            && incoming().likesCount == existing().likesCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(postId) && isSuperAdmin();
+    }
+
+    // Segregated Photo & Video Forum strictly for Santriwati (Putri) only
+    match /santriwatiMedia/{postId} {
+      allow get: if isValidId(postId) && postId.size() <= 64 && (existing().isApproved == true || isSuperAdmin());
+      allow list: if isSuperAdmin() || (resource.data.group == 'santriwati' && resource.data.isApproved == true);
+
+      allow create: if isValidId(postId)
+        && postId.size() <= 64
+        && isValidSantriMediaPost(incoming(), postId, 'santriwati')
+        && (!isSignedIn() || incoming().createdByKey == request.auth.uid)
+        && incoming().likesCount == 0
+        && incoming().isApproved == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(postId)
+        && postId.size() <= 64
+        && isValidSantriMediaPost(incoming(), postId, 'santriwati')
+        && incoming().id == existing().id
+        && incoming().group == existing().group
+        && incoming().createdByKey == existing().createdByKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isSuperAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'caption', 'isApproved', 'updatedAt'
+          ])) ||
+          (
+            existing().isApproved == true
+            && incoming().likesCount == existing().likesCount + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(postId) && isSuperAdmin();
     }
   }
 }

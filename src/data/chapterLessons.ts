@@ -462,7 +462,7 @@ export const CHAPTER_LESSONS: Record<string, ChapterLessonPlan> = {
       'B. Penyelesaian SPLDV: menentukan nilai $(x, y)$ dengan metode grafik, metode substitusi, metode eliminasi, dan metode gabungan dalam soal sehari-hari.',
     ],
     prerequisiteSummary:
-      'Kuasai PLSV satu variabel (Kelas VII) serta persamaan garis lurus dan sistem koordinat Kartesius $(x, y)$ (Kelas VIII Sem Ganjil).',
+      'Kuasai PLSV satu variabel (Kelas VIII Bab 3) serta persamaan garis lurus dan sistem koordinat Kartesius $(x, y)$ (Kelas VIII Bab 5).',
     stages: [
       {
         stageNumber: 1,
@@ -526,7 +526,7 @@ export const CHAPTER_LESSONS: Record<string, ChapterLessonPlan> = {
       'Menghitung luas permukaan bola penuh, setengah bola pejal, volume bola, serta bangun ruang sisi lengkung gabungan.',
     ],
     prerequisiteSummary:
-      'Kuasai keliling & luas lingkaran (Kelas VIII Sem Genap) serta Teorema Pythagoras untuk mencari garis pelukis kerucut.',
+      'Kuasai keliling & luas lingkaran (Kelas VIII Pengayaan) serta Teorema Pythagoras untuk mencari garis pelukis kerucut.',
     stages: [
       {
         stageNumber: 1,
@@ -591,7 +591,7 @@ export const CHAPTER_LESSONS: Record<string, ChapterLessonPlan> = {
       'Menganalisis titik puncak parabola serta menyelesaikan masalah optimasi tinggi dan luas maksimum.',
     ],
     prerequisiteSummary:
-      'Kuasai sifat eksponen dan bentuk akar (Kelas VIII Sem Ganjil) serta koordinat Kartesius $(x, y)$.',
+      'Kuasai sifat eksponen dan bentuk akar (Kelas VIII Bab 1) serta koordinat Kartesius $(x, y)$.',
     stages: [
       {
         stageNumber: 1,
@@ -655,7 +655,7 @@ export const CHAPTER_LESSONS: Record<string, ChapterLessonPlan> = {
       'Menentukan ruang sampel, peluang teoretik kejadian, komplemen peluang, dan frekuensi harapan.',
     ],
     prerequisiteSummary:
-      'Kuasai ukuran pemusatan & penyebaran statistika (Kelas VIII Sem Genap) serta penyederhanaan pecahan.',
+      'Kuasai ukuran pemusatan & penyebaran statistika (Kelas VIII Bab 6) serta penyederhanaan pecahan.',
     stages: [
       {
         stageNumber: 1,
@@ -916,7 +916,7 @@ export const CHAPTER_LESSONS: Record<string, ChapterLessonPlan> = {
       'Membedakan gaung dan gema, batas frekuensi bunyi audiosonik, resonansi kolom udara, serta perhitungan sonar.',
     ],
     prerequisiteSummary:
-      'Kuasai konsep usaha & energi mekanik (Sem Ganjil) serta operasi pecahan dan desimal.',
+      'Kuasai konsep usaha & energi mekanik (Kelas VIII Bab 3) serta operasi pecahan dan desimal.',
     stages: [
       {
         stageNumber: 1,
@@ -1045,7 +1045,7 @@ export const CHAPTER_LESSONS: Record<string, ChapterLessonPlan> = {
       'Menghitung energi listrik, daya listrik alat rumah tangga, serta biaya rekening pemakaian kWh per bulan.',
     ],
     prerequisiteSummary:
-      'Kuasai konsep muatan & beda potensial dari Listrik Statis (Sem Ganjil) serta operasi pecahan paralel.',
+      'Kuasai konsep muatan & beda potensial dari Listrik Statis serta operasi pecahan paralel.',
     stages: [
       {
         stageNumber: 1,

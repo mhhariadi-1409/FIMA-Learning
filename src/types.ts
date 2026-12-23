@@ -55,6 +55,8 @@ export interface QuestionItem {
   relatedAdvanced: string;
 }
 
+export type CurriculumTrack = 'sd_prasyarat' | 'kurikulum_merdeka' | 'pengayaan';
+
 export interface LearningTopic {
   id: string;
   order: number;
@@ -63,6 +65,8 @@ export interface LearningTopic {
   subject: SubjectId;
   title: string;
   gradeRange: string;
+  curriculumTrack?: CurriculumTrack;
+  chapterLabel?: string;
   estimatedMinutes: number;
   summary: string;
   coreConcept: string;
@@ -180,6 +184,7 @@ export type VisitorPageKey =
   | 'esurvey'
   | 'glosarium'
   | 'donasi'
+  | 'forum'
   | 'login'
   | 'pengguna'
   | 'superadmin';
@@ -189,6 +194,23 @@ export interface VisitorCountryStatRecord {
   countryName: string;
   totalVisits: number;
   pageViews: Partial<Record<VisitorPageKey, number>>;
+  updatedAtIso: string;
+}
+
+export type VisitorPeriodKey = 'harian' | 'mingguan' | 'bulanan' | 'sepanjang_masa';
+
+export interface VisitorProfileRecord {
+  id: string;
+  displayName: string;
+  countryCode: string;
+  totalVisits: number;
+  dailyKey: string;
+  dailyVisits: number;
+  weeklyKey: string;
+  weeklyVisits: number;
+  monthlyKey: string;
+  monthlyVisits: number;
+  lastPage: VisitorPageKey;
   updatedAtIso: string;
 }
 
@@ -248,3 +270,23 @@ export interface PersonalizedRecommendation {
   focusConcept: string;
   masteryPercent: number;
 }
+
+export type SantriGroup = 'santriwan' | 'santriwati';
+export type SantriMediaType = 'foto' | 'video';
+
+export interface SantriMediaPost {
+  id: string;
+  group: SantriGroup;
+  mediaType: SantriMediaType;
+  title: string;
+  caption: string;
+  mediaUrl: string;
+  authorName: string;
+  authorClass: string;
+  createdByKey: string;
+  likesCount: number;
+  isApproved: boolean;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+

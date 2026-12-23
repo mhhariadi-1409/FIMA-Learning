@@ -1290,7 +1290,7 @@ const RAW_GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'Analitik Belajar',
     category: 'umum',
     definition:
-      'Menu ringkasan perkembangan belajarmu di FIMA Learning yang memetakan topik mana yang sudah mahir (≥ 80%), topik yang perlu diperkuat, dan rekomendasi langkah belajar berikutnya.',
+      'Menu ringkasan perkembangan belajarmu di FIMA Learning ID yang memetakan topik mana yang sudah mahir (≥ 80%), topik yang perlu diperkuat, dan rekomendasi langkah belajar berikutnya.',
     relatedConcepts: ['Penguasaan Bab (Mastery)', 'Rekomendasi Personal', 'Evaluasi Diri'],
     example: 'Membuka tab Analitik setelah kuis membantu mengetahui bab Fisika atau Matematika mana yang sebaiknya diulang.',
   },
@@ -1335,7 +1335,7 @@ const RAW_GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'Mode Offline (PWA)',
     category: 'umum',
     definition:
-      'Kemampuan platform FIMA Learning tetap menyimpan progres belajarmu secara lokal di perangkat ketika jaringan internet putus, lalu menyinkronkannya saat kembali online.',
+      'Kemampuan platform FIMA Learning ID tetap menyimpan progres belajarmu secara lokal di perangkat ketika jaringan internet putus, lalu menyinkronkannya saat kembali online.',
     relatedConcepts: ['Sinkronisasi Cloud', 'Simpan Lokal', 'Belajar Tanpa Internet'],
     example: 'Aktifkan "Uji Mode Offline" di toolbar atas untuk melihat progres tetap tersimpan aman.',
   },
@@ -1353,9 +1353,9 @@ const RAW_GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: 'Pembahasan Bertahap 5 Langkah',
     category: 'umum',
     definition:
-      'Format penjelasan runut di setiap soal FIMA Learning agar tidak ada konsep yang melompat: (1) Apa yang Diketahui & Dicari, (2) Konsep yang Perlu Diingat, (3) Strategi Penyelesaian, (4) Perhitungan Langkah demi Langkah, (5) Kesimpulan Akhir.',
+      'Format penjelasan runut di setiap soal FIMA Learning ID agar tidak ada konsep yang melompat: (1) Apa yang Diketahui & Dicari, (2) Konsep yang Perlu Diingat, (3) Strategi Penyelesaian, (4) Perhitungan Langkah demi Langkah, (5) Kesimpulan Akhir.',
     relatedConcepts: ['Mode Latihan', 'Video Pembahasan Interaktif', 'Konsep Tanpa Loncat'],
-    example: 'Setiap dari 175 soal di FIMA Learning dilengkapi 5 tahap penjelasan ini.',
+    example: 'Setiap dari 175 soal di FIMA Learning ID dilengkapi 5 tahap penjelasan ini.',
   },
   {
     id: 'umum-penilaian-guru',

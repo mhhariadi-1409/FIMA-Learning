@@ -126,7 +126,7 @@ export const LoginPageView: React.FC<LoginPageViewProps> = ({
               <span>Menu Login Peserta · Akun Dibuat oleh Superadmin</span>
             </div>
             <h1 className="text-2xl md:text-4xl font-extrabold leading-tight text-balance">
-              Masuk ke Akun Belajar FIMA Learning
+              Masuk ke Akun Belajar FIMA Learning ID
             </h1>
             <p className="text-sm md:text-base text-[#CBD8F0] leading-relaxed">
               Peserta didik masuk menggunakan <strong>Kode Login</strong> yang telah dibuatkan oleh Superadmin (berisi Nama Lengkap, Kelas, dan Sekolah). Untuk Guru dan Superadmin, gunakan tombol masuk Google di samping.

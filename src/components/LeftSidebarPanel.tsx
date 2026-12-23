@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Clock, Globe2, MapPin, RefreshCw, Search } from 'lucide-react';
-import { VisitorCountryStatRecord, VisitorPageKey } from '../types';
+import { Clock, Edit3, Globe2, MapPin, RefreshCw, Search, Trophy } from 'lucide-react';
+import { getTopVisitorsByPeriod } from '../services/learningEngine';
+import {
+  VisitorCountryStatRecord,
+  VisitorPageKey,
+  VisitorPeriodKey,
+  VisitorProfileRecord,
+} from '../types';
 import {
   DEFAULT_PRAYER_CITY,
   fetchPrayerTimesForIndonesianCity,
@@ -13,8 +19,11 @@ import {
 interface LeftSidebarPanelProps {
   isOffline: boolean;
   visitorStats: VisitorCountryStatRecord[];
+  visitorProfiles: VisitorProfileRecord[];
+  activeVisitorName: string;
   isLoadingStats: boolean;
   onRefreshStats: () => void;
+  onEditVisitorName: () => void;
 }
 
 const CITY_STORAGE_KEY = 'fima_prayer_city_v1';
@@ -29,6 +38,7 @@ const PAGE_LABELS: Record<VisitorPageKey, string> = {
   esurvey: 'E-Survey',
   glosarium: 'Glosarium',
   donasi: 'Donasi',
+  forum: 'Forum Santri',
   login: 'Menu Login',
   pengguna: 'Pengguna Lain',
   superadmin: 'Superadmin',
@@ -37,8 +47,11 @@ const PAGE_LABELS: Record<VisitorPageKey, string> = {
 export const LeftSidebarPanel: React.FC<LeftSidebarPanelProps> = ({
   isOffline,
   visitorStats,
+  visitorProfiles,
+  activeVisitorName,
   isLoadingStats,
   onRefreshStats,
+  onEditVisitorName,
 }) => {
   const [cityInput, setCityInput] = useState<string>(() => {
     try {
@@ -54,7 +67,8 @@ export const LeftSidebarPanel: React.FC<LeftSidebarPanelProps> = ({
   const [isLoadingPrayer, setIsLoadingPrayer] = useState(false);
   const [nowTick, setNowTick] = useState<Date>(() => new Date());
 
-  const [statsTab, setStatsTab] = useState<'negara' | 'halaman'>('negara');
+  const [statsTab, setStatsTab] = useState<'negara' | 'halaman' | 'top5'>('top5');
+  const [topPeriod, setTopPeriod] = useState<VisitorPeriodKey>('harian');
   const [selectedCountryCode, setSelectedCountryCode] = useState<string>('ALL');
 
   // Update real-time clock every second
@@ -151,6 +165,11 @@ export const LeftSidebarPanel: React.FC<LeftSidebarPanelProps> = ({
   const totalPageViewsCount = useMemo(
     () => aggregatedPageViews.reduce((s, p) => s + p.count, 0),
     [aggregatedPageViews]
+  );
+
+  const topFiveVisitors = useMemo(
+    () => getTopVisitorsByPeriod(visitorProfiles, topPeriod, 5),
+    [visitorProfiles, topPeriod]
   );
 
   const prayerRows: {
@@ -312,33 +331,131 @@ export const LeftSidebarPanel: React.FC<LeftSidebarPanelProps> = ({
           </div>
         </div>
 
-        {/* Segmented Control: Negara vs Halaman (Page) */}
-        <div className="grid grid-cols-2 gap-1 p-1 bg-[#F4F7FC] dark:bg-[#091428] rounded-xl border border-[#DCE4F0] dark:border-[#1E335A]">
+        {/* Active Visitor Name Strip */}
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-[#F4F7FC] dark:bg-[#091428] border border-[#E2E8F2] dark:border-[#1B3057] px-3 py-2 text-xs">
+          <div className="min-w-0">
+            <div className="text-[10px] text-[#64748B] dark:text-[#7E96BF]">Nama Pengunjung</div>
+            <div className="font-bold text-[#0B1730] dark:text-white truncate">
+              {activeVisitorName || 'Belum diisi'}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onEditVisitorName}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#0E1B33] border border-[#DCE4F0] dark:border-[#1E335A] text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:border-[#1D4ED8] shrink-0 cursor-pointer"
+          >
+            <Edit3 className="w-3 h-3" />
+            {activeVisitorName ? 'Ubah' : 'Isi'}
+          </button>
+        </div>
+
+        {/* Segmented Control: Top 5 | Negara | Halaman */}
+        <div className="grid grid-cols-3 gap-1 p-1 bg-[#F4F7FC] dark:bg-[#091428] rounded-xl border border-[#DCE4F0] dark:border-[#1E335A]">
+          <button
+            type="button"
+            onClick={() => setStatsTab('top5')}
+            className={`py-1.5 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              statsTab === 'top5'
+                ? 'bg-[#0B1936] dark:bg-[#2563EB] text-white'
+                : 'text-[#4A5B7C] dark:text-[#9CB0D4]'
+            }`}
+          >
+            Top 5
+          </button>
           <button
             type="button"
             onClick={() => setStatsTab('negara')}
-            className={`py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+            className={`py-1.5 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               statsTab === 'negara'
                 ? 'bg-[#0B1936] dark:bg-[#2563EB] text-white'
                 : 'text-[#4A5B7C] dark:text-[#9CB0D4]'
             }`}
           >
-            Per Negara
+            Negara
           </button>
           <button
             type="button"
             onClick={() => setStatsTab('halaman')}
-            className={`py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+            className={`py-1.5 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
               statsTab === 'halaman'
                 ? 'bg-[#0B1936] dark:bg-[#2563EB] text-white'
                 : 'text-[#4A5B7C] dark:text-[#9CB0D4]'
             }`}
           >
-            Per Halaman
+            Halaman
           </button>
         </div>
 
-        {visitorStats.length === 0 ? (
+        {statsTab === 'top5' ? (
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-4 gap-1">
+              {(
+                [
+                  { id: 'harian' as const, label: 'Hari' },
+                  { id: 'mingguan' as const, label: 'Pekan' },
+                  { id: 'bulanan' as const, label: 'Bulan' },
+                  { id: 'sepanjang_masa' as const, label: 'Semua' },
+                ]
+              ).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setTopPeriod(p.id)}
+                  className={`py-1 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer ${
+                    topPeriod === p.id
+                      ? 'bg-[#F59E0B] text-[#071124]'
+                      : 'bg-[#F1F5FB] dark:bg-[#091428] text-[#4A5B7C] dark:text-[#9CB0D4]'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            {topFiveVisitors.length === 0 ? (
+              <div className="rounded-xl bg-[#F7F9FD] dark:bg-[#091428] border border-[#E2E8F2] dark:border-[#1B3057] p-3 text-center space-y-1.5">
+                <Trophy className="w-4 h-4 mx-auto text-[#B45309] dark:text-[#FBBF24]" />
+                <p className="text-[11px] text-[#64748B] dark:text-[#9CB0D4]">
+                  Belum ada pengunjung tercatat di periode ini.
+                </p>
+                <button
+                  type="button"
+                  onClick={onEditVisitorName}
+                  className="text-[11px] font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
+                >
+                  Tulis namamu sekarang →
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                {topFiveVisitors.map((v, idx) => (
+                  <div
+                    key={v.id}
+                    className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-[#F7F9FD] dark:bg-[#091428] text-xs"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-extrabold font-mono-num shrink-0 ${
+                          idx === 0
+                            ? 'bg-[#F59E0B] text-[#071124]'
+                            : 'bg-[#DCE4F0] dark:bg-[#1E335A] text-[#0B1730] dark:text-white'
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                      <span className="font-semibold text-[#0B1730] dark:text-white truncate">
+                        {v.displayName}
+                      </span>
+                    </div>
+                    <span className="font-mono-num text-[11px] font-bold text-[#1D4ED8] dark:text-[#FBBF24] shrink-0">
+                      {v.periodCount}×
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : visitorStats.length === 0 ? (
           <p className="text-xs text-[#64748B] dark:text-[#9CB0D4] py-2">
             {isLoadingStats
               ? 'Memuat data kunjungan...'

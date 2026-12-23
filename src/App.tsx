@@ -42,14 +42,18 @@ import { LoginPageView } from './components/LoginPageView';
 import { LombokHeaderBackdrop } from './components/LombokHeaderBackdrop';
 import { MathPhysicsSymbolsStrip } from './components/MathPhysicsSymbolsStrip';
 import { MathText } from './components/MathText';
+import { SantriMediaForumView } from './components/SantriMediaForumView';
 import { ScientistCompassCard } from './components/ScientistCompassCard';
 import { SimulationLab } from './components/SimulationLab';
 import { StudyJoySection } from './components/StudyJoySection';
 import { SuperadminPortalView } from './components/SuperadminPortalView';
 import { TopicDetailAndQuiz } from './components/TopicDetailAndQuiz';
 import { HeaderMathPhysicsBackdrop, TopicIcon } from './components/TopicIcon';
+import { TopVisitorsCard } from './components/TopVisitorsCard';
+import { VisitorNameModal } from './components/VisitorNameModal';
 import { buildDiagnosticQuestions, LEARNING_TOPICS } from './data/curriculum';
 import { GlossaryCategory } from './data/glossaryData';
+import { TIERED_GUIDES } from './data/tieredGuides';
 import { auth, googleProvider, testConnection } from './firebase';
 import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
 import {
@@ -58,14 +62,18 @@ import {
   ensureAndSyncStudentToCloud,
   fetchLeaderboardEntries,
   fetchVisitorCountryStats,
+  fetchVisitorProfiles,
   generatePersonalizedRecommendations,
   getActiveQuickUid,
+  getSavedVisitorName,
   loadLocalQuickRegistrations,
   loadLocalStudentState,
+  loadLocalVisitorProfiles,
   loadLocalVisitorStats,
   loginExistingQuickAccount,
   loginWithParticipantCode,
   logoutQuickAccount,
+  recordNamedVisitorVisit,
   recordQuizAttemptLocal,
   recordSimulationExploredLocal,
   recordVisitorPageStat,
@@ -79,13 +87,13 @@ import {
   QuestionItem,
   QuizAttemptRecord,
   QuizMode,
-  SemesterId,
   SimulationId,
   SmpGrade,
   StudentState,
   SubjectId,
   VisitorCountryStatRecord,
   VisitorPageKey,
+  VisitorProfileRecord,
 } from './types';
 
 type ActiveTab =
@@ -98,6 +106,7 @@ type ActiveTab =
   | 'esurvey'
   | 'glosarium'
   | 'donasi'
+  | 'forum'
   | 'login'
   | 'pengguna'
   | 'superadmin';
@@ -175,24 +184,26 @@ const VALID_INITIAL_TABS: readonly ActiveTab[] = [
   'esurvey',
   'glosarium',
   'donasi',
+  'forum',
   'login',
   'pengguna',
   'superadmin',
 ];
 
 const TAB_SEO_TITLES: Record<ActiveTab, string> = {
-  beranda: 'FIMA Learning — Belajar Matematika SD–SMP & IPA Fisika Mandiri, Simulasi & Tryout TKA',
-  materi: 'Materi Lengkap Matematika SD–SMP & IPA Fisika + Soal TKA — FIMA Learning',
-  relasi: 'Relasi Matematika & Fisika dalam Kehidupan Nyata — FIMA Learning',
-  simulasi: 'Simulasi Interaktif Fisika & Matematika SMP Offline — FIMA Learning',
-  analitik: 'Laporan Analitik Kemajuan Belajar — FIMA Learning',
-  peringkat: 'Papan Peringkat & Lencana Belajar — FIMA Learning',
-  esurvey: 'E-Survey Pembelajaran FIMA Learning — Ponpes Ar-Robbani Wanasaba',
-  glosarium: 'Glosarium Istilah Matematika & Fisika A–Z — FIMA Learning',
-  donasi: 'Donasi Pendidikan Sukarela OVO / QRIS — FIMA Learning',
-  login: 'Menu Login Peserta & Guru — FIMA Learning',
-  pengguna: 'Profil Pengguna & Evaluasi Materi Guru — FIMA Learning',
-  superadmin: 'Dasbor Kendali Superadmin — FIMA Learning',
+  beranda: 'FIMA Learning ID — Belajar Matematika SD–SMP & IPA Fisika Mandiri, Simulasi & Tryout TKA',
+  materi: 'Materi Lengkap Matematika SD–SMP & IPA Fisika + Soal TKA — FIMA Learning ID',
+  relasi: 'Relasi Matematika & Fisika dalam Kehidupan Nyata — FIMA Learning ID',
+  simulasi: 'Simulasi Interaktif Fisika & Matematika SMP Offline — FIMA Learning ID',
+  analitik: 'Laporan Analitik Kemajuan Belajar — FIMA Learning ID',
+  peringkat: 'Papan Peringkat & Lencana Belajar — FIMA Learning ID',
+  esurvey: 'E-Survey Pembelajaran FIMA Learning ID — Ponpes Ar-Robbani Wanasaba',
+  glosarium: 'Glosarium Istilah Matematika & Fisika A–Z — FIMA Learning ID',
+  donasi: 'Donasi Pendidikan Sukarela OVO / QRIS — FIMA Learning ID',
+  forum: 'Forum Foto & Video Terpisah Santriwan & Santriwati — FIMA Learning ID',
+  login: 'Menu Login Peserta & Guru — FIMA Learning ID',
+  pengguna: 'Profil Pengguna & Evaluasi Materi Guru — FIMA Learning ID',
+  superadmin: 'Dasbor Kendali Superadmin — FIMA Learning ID',
 };
 
 function getInitialTabFromUrl(): ActiveTab {
@@ -212,7 +223,7 @@ function getInitialTabFromUrl(): ActiveTab {
   const [activeTab, setActiveTab] = useState<ActiveTab>(() => getInitialTabFromUrl());
   const [subjectFilter, setSubjectFilter] = useState<'all' | SubjectId>('all');
   const [gradeFilter, setGradeFilter] = useState<'all' | SmpGrade>('all');
-  const [semesterFilter, setSemesterFilter] = useState<'all' | Exclude<SemesterId, 'Prasyarat'>>('all');
+  const [trackFilter, setTrackFilter] = useState<'all' | 'inti' | 'pengayaan'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [selectedQuizMode, setSelectedQuizMode] = useState<QuizMode | 'overview'>('overview');
@@ -220,13 +231,23 @@ function getInitialTabFromUrl(): ActiveTab {
   const [activeSimulation, setActiveSimulation] = useState<SimulationId>('parabola');
   const [glossaryCategory, setGlossaryCategory] = useState<GlossaryCategory | 'semua'>('semua');
 
-  // Greeting Banners (Ucapan Selamat) & Left Sidebar (Visitor Stats + Mobile Toggle)
+  // Greeting Banners (Ucapan Selamat) & Left Sidebar (Visitor Stats + Named Visitor Top 5)
   const [greetingBanners, setGreetingBanners] = useState<GreetingBannerItem[]>(
     DEFAULT_GREETING_BANNERS
   );
   const [visitorStats, setVisitorStats] = useState<VisitorCountryStatRecord[]>(() =>
     loadLocalVisitorStats()
   );
+  const [visitorProfiles, setVisitorProfiles] = useState<VisitorProfileRecord[]>(() =>
+    loadLocalVisitorProfiles()
+  );
+  const [activeVisitorName, setActiveVisitorName] = useState<string>(() =>
+    getSavedVisitorName()
+  );
+  const [showVisitorNameModal, setShowVisitorNameModal] = useState<boolean>(
+    () => !getSavedVisitorName()
+  );
+  const [isSavingVisitorName, setIsSavingVisitorName] = useState(false);
   const [isLoadingVisitorStats, setIsLoadingVisitorStats] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -312,12 +333,16 @@ function getInitialTabFromUrl(): ActiveTab {
     return () => unsub();
   }, [isOffline]);
 
-  // Visitor Country & Page Analytics (Session-deduplicated + refreshed cleanly)
+  // Visitor Country, Page & Named Visitor (Top 5) Analytics
   const refreshVisitorStats = useCallback(async () => {
     setIsLoadingVisitorStats(true);
     try {
-      const list = await fetchVisitorCountryStats(!isOffline);
-      setVisitorStats(list);
+      const [countryList, profileList] = await Promise.all([
+        fetchVisitorCountryStats(!isOffline),
+        fetchVisitorProfiles(!isOffline),
+      ]);
+      setVisitorStats(countryList);
+      setVisitorProfiles(profileList);
     } finally {
       setIsLoadingVisitorStats(false);
     }
@@ -327,6 +352,14 @@ function getInitialTabFromUrl(): ActiveTab {
     let active = true;
     const track = async () => {
       await recordVisitorPageStat(activeTab as VisitorPageKey, !isOffline);
+      if (activeVisitorName) {
+        await recordNamedVisitorVisit(
+          activeVisitorName,
+          activeTab as VisitorPageKey,
+          !isOffline,
+          false
+        );
+      }
       if (active) {
         await refreshVisitorStats();
       }
@@ -335,7 +368,25 @@ function getInitialTabFromUrl(): ActiveTab {
     return () => {
       active = false;
     };
-  }, [activeTab, isOffline, refreshVisitorStats]);
+  }, [activeTab, isOffline, activeVisitorName, refreshVisitorStats]);
+
+  const handleSaveVisitorName = async (submittedName: string) => {
+    setIsSavingVisitorName(true);
+    try {
+      setActiveVisitorName(submittedName);
+      await recordNamedVisitorVisit(
+        submittedName,
+        activeTab as VisitorPageKey,
+        !isOffline,
+        true
+      );
+      await refreshVisitorStats();
+      setShowVisitorNameModal(false);
+      setSyncNotice(`Selamat datang, ${submittedName}! Kunjunganmu sudah tercatat di Statistik Pengunjung.`);
+    } finally {
+      setIsSavingVisitorName(false);
+    }
+  };
 
   // Load leaderboard (public non-PII collection so all devices & accounts see identical rankings)
   const refreshLeaderboard = useCallback(async () => {
@@ -540,8 +591,10 @@ function getInitialTabFromUrl(): ActiveTab {
     return LEARNING_TOPICS.filter((topic) => {
       const matchSubject = subjectFilter === 'all' || topic.subject === subjectFilter;
       const matchGrade = gradeFilter === 'all' || topic.grade === gradeFilter;
-      const matchSemester =
-        semesterFilter === 'all' || topic.semester === semesterFilter;
+      const isPengayaan = topic.curriculumTrack === 'pengayaan';
+      const matchTrack =
+        trackFilter === 'all' ||
+        (trackFilter === 'inti' ? !isPengayaan : isPengayaan);
       const matchQuery =
         !q ||
         topic.title.toLowerCase().includes(q) ||
@@ -549,12 +602,12 @@ function getInitialTabFromUrl(): ActiveTab {
         topic.coreConcept.toLowerCase().includes(q) ||
         topic.grade.toLowerCase().includes(q) ||
         topic.gradeRange.toLowerCase().includes(q);
-      return matchSubject && matchGrade && matchSemester && matchQuery;
+      return matchSubject && matchGrade && matchTrack && matchQuery;
     }).sort((a, b) => {
       if (a.subject !== b.subject) return a.subject === 'matematika' ? -1 : 1;
       return a.order - b.order;
     });
-  }, [subjectFilter, gradeFilter, semesterFilter, searchQuery]);
+  }, [subjectFilter, gradeFilter, trackFilter, searchQuery]);
 
   const topRecommendations = useMemo(
     () => generatePersonalizedRecommendations(studentState).slice(0, 2),
@@ -569,9 +622,9 @@ function getInitialTabFromUrl(): ActiveTab {
   // Sync browser tab <title> for SEO & clear page context
   useEffect(() => {
     if (selectedTopic) {
-      document.title = `${selectedTopic.title} (${selectedTopic.gradeRange}) — FIMA Learning`;
+      document.title = `${selectedTopic.title} (${selectedTopic.gradeRange}) — FIMA Learning ID`;
     } else if (diagnosticQuestions) {
-      document.title = 'Tryout Soal TKA SMP Matematika & Fisika — FIMA Learning';
+      document.title = 'Tryout Soal TKA SMP Matematika & Fisika — FIMA Learning ID';
     } else {
       document.title = TAB_SEO_TITLES[activeTab];
     }
@@ -588,6 +641,7 @@ function getInitialTabFromUrl(): ActiveTab {
     { id: 'materi', label: 'Materi' },
     { id: 'relasi', label: 'Relasi Nyata' },
     { id: 'simulasi', label: 'Simulasi' },
+    { id: 'forum', label: 'Forum' },
     { id: 'analitik', label: 'Analitik' },
     { id: 'peringkat', label: 'Peringkat' },
     { id: 'esurvey', label: 'E-Survey' },
@@ -629,12 +683,12 @@ function getInitialTabFromUrl(): ActiveTab {
           <HeaderMathPhysicsBackdrop />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 min-h-[76px] py-2 flex items-center justify-between gap-2.5 xl:gap-5">
-          {/* Left: Brand Emblem + Spaced Animated FIMA Learning & Tagline */}
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 min-h-[76px] py-2 flex items-center justify-between gap-2.5 xl:gap-5">
+          {/* Left: Brand Emblem + Spaced Animated FIMA Learning ID & Tagline */}
           <button
             onClick={() => handleNavClick('beranda')}
             className="whitespace-nowrap shrink-0 cursor-pointer"
-            aria-label="FIMA Learning Beranda"
+            aria-label="FIMA Learning ID Beranda"
           >
             <FimaLogo size="md" tone="light" animated />
           </button>
@@ -681,7 +735,7 @@ function getInitialTabFromUrl(): ActiveTab {
 
       {/* ==================== WORKSPACE UTILITY TOOLBAR (Below Header) ==================== */}
       <div className="bg-[#EEF2F9] dark:bg-[#091428] border-b border-[#DCE4F0] dark:border-[#182B4E]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
           {/* Left: Connectivity & Auto-Sync status + Offline Mode Toggle */}
           <div className="flex flex-wrap items-center gap-3">
             <span
@@ -942,7 +996,7 @@ function getInitialTabFromUrl(): ActiveTab {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#0E1B33] border border-[#DCE4F0] dark:border-[#1E335A] p-6 space-y-4">
             <h3 className="text-lg font-bold text-[#0B1730] dark:text-white">
-              Pasang FIMA Learning di iPhone / iPad
+              Pasang FIMA Learning ID di iPhone / iPad
             </h3>
             <p className="text-sm text-[#4A5B7C] dark:text-[#CBD8F0] leading-relaxed">
               1. Ketuk tombol <strong>Bagikan (Share)</strong> di bilah Safari.<br />
@@ -958,9 +1012,24 @@ function getInitialTabFromUrl(): ActiveTab {
         </div>
       )}
 
+      {/* Welcome Visitor Name Modal (Auto-opens once when no visitor name is saved) */}
+      <VisitorNameModal
+        isOpen={showVisitorNameModal}
+        initialName={
+          activeVisitorName ||
+          (studentState.displayName && studentState.displayName !== 'Siswa FIMA'
+            ? studentState.displayName
+            : '')
+        }
+        canDismiss={Boolean(activeVisitorName)}
+        isSaving={isSavingVisitorName}
+        onSubmitName={handleSaveVisitorName}
+        onClose={() => setShowVisitorNameModal(false)}
+      />
+
       {/* ==================== MAIN CONTENT WITH LEFT SIDEBAR MENU ==================== */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 md:py-9">
-        <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-6 items-start">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 md:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[276px_minmax(0,1fr)] gap-5 items-start">
           {/* Left Sidebar Menu: Jadwal Shalat Indonesia & Statistik Pengunjung Negara */}
           <aside className="space-y-3 lg:sticky lg:top-24">
             <button
@@ -983,8 +1052,11 @@ function getInitialTabFromUrl(): ActiveTab {
               <LeftSidebarPanel
                 isOffline={isOffline}
                 visitorStats={visitorStats}
+                visitorProfiles={visitorProfiles}
+                activeVisitorName={activeVisitorName}
                 isLoadingStats={isLoadingVisitorStats}
                 onRefreshStats={() => void refreshVisitorStats()}
+                onEditVisitorName={() => setShowVisitorNameModal(true)}
               />
             </div>
           </aside>
@@ -1017,58 +1089,57 @@ function getInitialTabFromUrl(): ActiveTab {
                   onStartLearning={() => handleNavClick('materi')}
                 />
 
-                {/* Hero 2-Column Split (items-stretch) */}
-                <section className="grid lg:grid-cols-12 gap-8 items-stretch">
-                  <div className="lg:col-span-7 rounded-2xl bg-[#0B1936] text-white border border-[#1E3A6E] p-7 md:p-10 flex flex-col justify-between space-y-6">
-                <div className="space-y-4">
-                  <div className="text-xs font-medium text-[#93C5FD]">
-                    Pengantar Matematika SD & Kurikulum SMP (Kelas VII–IX) · IPA Fisika · Siap Offline
-                  </div>
-                  <h1 className="text-3xl md:text-5xl font-extrabold leading-tight text-balance">
-                    Belajar Matematika & Fisika Lebih Jelas, Runtut, dan Siap TKA.
-                  </h1>
-                  <p className="text-sm md:text-base text-[#CBD8F0] leading-relaxed max-w-2xl">
-                    Materi lengkap dan runut mulai dari Pengantar Konsep Dasar SD hingga SMP Kelas VII–IX berstandar ahli materi & media, penyelesaian soal bertahap yang mudah diikuti mandiri, video pembahasan interaktif untuk setiap soal, serta simulasi yang tetap berjalan tanpa internet.
-                  </p>
-                </div>
+                {/* Compact Hero Strip + Full-Width Scientist Showcase */}
+                <section className="space-y-5">
+                  <div className="rounded-2xl bg-[#0B1936] text-white border border-[#1E3A6E] px-5 py-4 sm:px-6 sm:py-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="text-[11px] font-medium text-[#93C5FD]">
+                        Buku Kurikulum Merdeka · Kemendikdasmen · Panduan Belajar Mandiri Liburan Santri
+                      </div>
+                      <h1 className="text-lg sm:text-xl md:text-2xl font-extrabold leading-snug text-balance">
+                        Belajar Mandiri Matematika &amp; IPA Fisika SMP yang Runtut &amp; Menyenangkan.
+                      </h1>
+                      <p className="text-xs sm:text-[13px] text-[#CBD8F0] leading-relaxed max-w-3xl">
+                        Disusun urut sesuai buku resmi Kemendikdasmen dalam 3 Level Bertahap (Sangat Mudah → Sedang → Tinggi) dengan bahasa sehari-hari ramah santri di desa — mulai dari jembatan Matematika SD (15 soal bertingkat) hingga Kelas 7, 8, dan 9.
+                      </p>
+                    </div>
 
-                <div className="space-y-4">
-                  <div className="flex flex-wrap gap-3">
-                    <button
-                      onClick={() => handleNavClick('materi')}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#071124] font-bold text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <BookOpen className="w-4 h-4" />
-                      Pelajari Bab Berurutan
-                    </button>
-                    <button
-                      onClick={handleStartDiagnostic}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <Target className="w-4 h-4" />
-                      Tryout Soal TKA
-                    </button>
-                    <button
-                      onClick={() => handleOpenSimulation('projectile')}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#173263] hover:bg-[#1E4080] text-white border border-[#2D5194] font-semibold text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <FlaskConical className="w-4 h-4" />
-                      Simulasi Konsep
-                    </button>
+                    <div className="flex flex-col items-start xl:items-end gap-2 shrink-0">
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          onClick={() => handleNavClick('materi')}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#071124] font-bold text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                          Pelajari Bab Berurutan
+                        </button>
+                        <button
+                          onClick={handleStartDiagnostic}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Target className="w-3.5 h-3.5" />
+                          Tryout Soal TKA
+                        </button>
+                        <button
+                          onClick={() => handleOpenSimulation('projectile')}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#173263] hover:bg-[#1E4080] text-white border border-[#2D5194] font-semibold text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <FlaskConical className="w-3.5 h-3.5" />
+                          Simulasi Konsep
+                        </button>
+                      </div>
+
+                      <div className="text-[11px] text-[#9CB0D4]">
+                        {TOTAL_MODULES_COUNT} Modul Lengkap <span className="mx-1.5" aria-hidden="true">·</span> {TOTAL_QUESTIONS_COUNT} Video Pembahasan Soal <span className="mx-1.5" aria-hidden="true">·</span> Paket TKA &amp; Offline
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="text-xs text-[#9CB0D4]">
-                    {TOTAL_MODULES_COUNT} Modul Lengkap & Runtut <span className="mx-1.5" aria-hidden="true">·</span> {TOTAL_QUESTIONS_COUNT} Video Pembahasan Soal <span className="mx-1.5" aria-hidden="true">·</span> Paket TKA & Offline
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5">
-                <ScientistCompassCard
-                  onOpenTopic={(topicId) => handleStartTopicMode(topicId, 'overview')}
-                />
-              </div>
-            </section>
+                  {/* Full-Width Profil & Inspirasi Ilmuwan */}
+                  <ScientistCompassCard
+                    onOpenTopic={(topicId) => handleStartTopicMode(topicId, 'overview')}
+                  />
+                </section>
 
             {/* Huruf & Simbol Matematika dan Fisika (menggantikan area logo bergerak pada Beranda) */}
             <MathPhysicsSymbolsStrip
@@ -1131,6 +1202,13 @@ function getInitialTabFromUrl(): ActiveTab {
               </div>
             </section>
 
+            {/* 5 Besar Pengunjung (Harian, Mingguan, Bulanan, Sepanjang Masa) */}
+            <TopVisitorsCard
+              visitorProfiles={visitorProfiles}
+              activeVisitorName={activeVisitorName}
+              onEditVisitorName={() => setShowVisitorNameModal(true)}
+            />
+
             {/* Two Subject Pillars (Matematika & Fisika) */}
             <section className="space-y-4">
               <div className="flex flex-wrap items-end justify-between gap-4">
@@ -1165,13 +1243,13 @@ function getInitialTabFromUrl(): ActiveTab {
                   </div>
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
                     <p className="text-sm text-[#354B73] dark:text-[#CBD8F0] leading-relaxed">
-                      Lengkap dari Pengantar SD hingga Kurikulum Merdeka SMP (Semester Ganjil & Genap): Bilangan Bulat & Rasional, Aljabar, PLSV/PtLSV, Perbandingan & Skala, Garis/Sudut & Penyajian Data, Pangkat & Akar, Pola Bilangan, Relasi & Fungsi, Garis Lurus, SPLDV, Pythagoras, Lingkaran, Bangun Ruang Datar & Lengkung, Logaritma & Kuadrat, Transformasi, Kesebangunan, hingga Statistika & Peluang.
+                      <strong>Pengantar SD (15 Soal Bertingkat)</strong> lalu urut sesuai Buku Kemendikdasmen: <strong>Kelas 7</strong> (Bilangan Bulat, Rasional, Rasio, Bentuk Aljabar, Kesebangunan, Data dan Diagram) · <strong>Kelas 8</strong> (Bilangan Berpangkat, Teorema Pythagoras, PLSV &amp; PtLSV, Relasi dan Fungsi, Persamaan Garis Lurus, Statistika) · <strong>Kelas 9</strong> (SPLDV, Bangun Ruang, Transformasi Geometri dan Kekongruenan, Peluang dan Pemilihan Sampel).
                     </p>
                     <button
                       onClick={() => {
                         setSubjectFilter('matematika');
                         setGradeFilter('all');
-                        setSemesterFilter('all');
+                        setTrackFilter('inti');
                         handleNavClick('materi');
                       }}
                       className="inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#0B1936] hover:bg-[#132D5E] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors cursor-pointer"
@@ -1194,7 +1272,7 @@ function getInitialTabFromUrl(): ActiveTab {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#071124]/90 via-[#071124]/30 to-transparent flex items-end p-6">
                       <div className="text-white">
                         <div className="text-xs text-[#FDE68A]">
-                          {PHYSICS_MODULES_COUNT} Bab Berurutan (Kelas VII–IX) · {PHYSICS_QUESTIONS_COUNT} Soal & Latihan TKA
+                          10 Bab Bermuatan Fisika + 4 Pengayaan · {PHYSICS_QUESTIONS_COUNT} Soal &amp; Latihan TKA
                         </div>
                         <h3 className="text-2xl font-bold">IPA Sub Fisika SMP</h3>
                       </div>
@@ -1202,13 +1280,13 @@ function getInitialTabFromUrl(): ActiveTab {
                   </div>
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
                     <p className="text-sm text-[#354B73] dark:text-[#CBD8F0] leading-relaxed">
-                      Lengkap sesuai Kurikulum Merdeka Kelas VII–IX (Semester Ganjil & Genap): Hakikat Sains & Pengukuran, Zat & Perubahannya, Suhu, Kalor & Pemuaian, Gerak & Gaya, Bumi & Tata Surya, Usaha, Energi & Pesawat Sederhana, Gerak Sistem Tubuh, Getaran, Gelombang & Bunyi, Cahaya & Optik, Tekanan Zat, Listrik Statis & Dinamis, hingga Kemagnetan & Induksi.
+                      Urut sesuai Buku IPA Kemendikdasmen: <strong>Kelas 7</strong> (Bab 1 Sains &amp; Pengukuran, Bab 2 Zat &amp; Massa Jenis, Bab 3 Suhu, Kalor &amp; Pemuaian, Bab 4 Gerak &amp; Gaya, Bab 7 Bumi &amp; Tata Surya) · <strong>Kelas 8</strong> (Bab 3 Usaha, Energi &amp; Pesawat Sederhana, Bab 4 Getaran, Gelombang &amp; Cahaya, Bab 6 Struktur Bumi, Lempeng Tektonik &amp; Gempa) · <strong>Kelas 9</strong> (Bab 3 Tekanan, Bab 4 Listrik, Magnet &amp; Sumber Energi Alternatif).
                     </p>
                     <button
                       onClick={() => {
                         setSubjectFilter('fisika');
                         setGradeFilter('all');
-                        setSemesterFilter('all');
+                        setTrackFilter('inti');
                         handleNavClick('materi');
                       }}
                       className="inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#0B1936] hover:bg-[#132D5E] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors cursor-pointer"
@@ -1218,6 +1296,79 @@ function getInitialTabFromUrl(): ActiveTab {
                     </button>
                   </div>
                 </div>
+              </div>
+            </section>
+
+            {/* Peta Urutan Belajar Mandiri Liburan Santri — Kurikulum Merdeka Kemendikdasmen */}
+            <section className="rounded-2xl bg-white dark:bg-[#0E1B33] border border-[#DCE4F0] dark:border-[#1E335A] p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#EBF0F7] dark:border-[#1A2D4F] pb-4">
+                <div className="space-y-1">
+                  <div className="text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8]">
+                    Kurikulum Merdeka · Kementerian Pendidikan Dasar dan Menengah
+                  </div>
+                  <h2 className="text-xl font-bold text-[#0B1730] dark:text-white">
+                    Peta Urutan Bab Belajar Mandiri Liburan Santri
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#4A5B7C] dark:text-[#9CB0D4]">
+                    Klik langsung bab yang ingin dipelajari secara runut dari Pengantar SD hingga Kelas 9.
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleStartTopicMode('mtk-sd-0-dasar', 'latihan')}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#071124] text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Mulai Latihan SD → SMP (15 Soal)
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="grid lg:grid-cols-2 gap-6">
+                {(
+                  [
+                    { subject: 'matematika' as const, heading: '1. Daftar Bab Matematika SMP', accent: 'text-[#1D4ED8] dark:text-[#38BDF8]' },
+                    { subject: 'fisika' as const, heading: '2. Daftar Bab IPA Bermuatan Fisika', accent: 'text-[#B45309] dark:text-[#FBBF24]' },
+                  ]
+                ).map((col) => (
+                  <div key={col.subject} className="space-y-3">
+                    <h3 className={`text-sm font-bold ${col.accent}`}>{col.heading}</h3>
+                    {(['Kelas VII', 'Kelas VIII', 'Kelas IX'] as const).map((grade) => {
+                      const items = LEARNING_TOPICS.filter(
+                        (t) =>
+                          t.subject === col.subject &&
+                          t.grade === grade &&
+                          t.curriculumTrack === 'kurikulum_merdeka'
+                      ).sort((a, b) => a.order - b.order);
+                      return (
+                        <div
+                          key={grade}
+                          className="rounded-xl bg-[#F7F9FD] dark:bg-[#091428] border border-[#E2E8F2] dark:border-[#1B3057] p-3.5 space-y-2"
+                        >
+                          <div className="text-xs font-bold text-[#0B1730] dark:text-white">
+                            {grade === 'Kelas VII' ? 'Kelas 7' : grade === 'Kelas VIII' ? 'Kelas 8' : 'Kelas 9'}
+                          </div>
+                          <ol className="space-y-1.5">
+                            {items.map((item) => {
+                              const masteryPct = studentState.topicMastery[item.id]?.masteryPercent;
+                              return (
+                                <li key={item.id}>
+                                  <button
+                                    onClick={() => handleStartTopicMode(item.id, 'overview')}
+                                    className="w-full text-left flex items-center justify-between gap-2 text-xs text-[#2E4266] dark:text-[#CBD8F0] hover:text-[#1D4ED8] dark:hover:text-[#38BDF8] transition-colors cursor-pointer"
+                                  >
+                                    <span className="truncate">{item.title}</span>
+                                    <span className="text-[11px] font-mono-num text-[#64748B] dark:text-[#7E96BF] shrink-0">
+                                      {masteryPct != null ? `${masteryPct}%` : 'Buka →'}
+                                    </span>
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ol>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
             </section>
 
@@ -1280,7 +1431,7 @@ function getInitialTabFromUrl(): ActiveTab {
               <div className="space-y-1.5 max-w-2xl">
                 <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#B45309] dark:text-[#FBBF24]">
                   <HeartHandshake className="w-4 h-4" />
-                  <span>Dukungan Sukarela FIMA Learning · Akun OVO &amp; QRIS</span>
+                  <span>Dukungan Sukarela FIMA Learning ID · Akun OVO &amp; QRIS</span>
                 </div>
                 <h2 className="text-lg font-bold text-[#0B1730] dark:text-white">
                   Donasi Pendidikan Sukarela untuk Belajar Gratis
@@ -1305,10 +1456,10 @@ function getInitialTabFromUrl(): ActiveTab {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="space-y-1">
                 <p className="text-xs font-medium text-[#1D4ED8] dark:text-[#38BDF8]">
-                  Pengantar SD & Kurikulum SMP Berurutan (Kelas VII–IX) · Tersedia Penuh Offline
+                  Buku Kurikulum Merdeka · Kemendikdasmen · 3 Level Bertahap Ramah Santri di Desa (Sangat Mudah → Sedang → Tinggi)
                 </p>
                 <h1 className="text-2xl md:text-3xl font-bold text-[#0B1730] dark:text-white">
-                  Materi Ringkas, Latihan & Soal TKA
+                  Materi Runut, Latihan Bertingkat &amp; Soal TKA
                 </h1>
               </div>
 
@@ -1345,10 +1496,7 @@ function getInitialTabFromUrl(): ActiveTab {
                   {(['all', 'Pengantar SD', 'Kelas VII', 'Kelas VIII', 'Kelas IX'] as const).map((gr) => (
                     <button
                       key={gr}
-                      onClick={() => {
-                        setGradeFilter(gr);
-                        if (gr === 'Pengantar SD') setSemesterFilter('all');
-                      }}
+                      onClick={() => setGradeFilter(gr)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                         gradeFilter === gr
                           ? 'bg-[#0B1936] dark:bg-[#2563EB] text-white'
@@ -1361,22 +1509,23 @@ function getInitialTabFromUrl(): ActiveTab {
                 </div>
 
                 <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E8EEF7] dark:bg-[#0E1B33] border border-[#DCE4F0] dark:border-[#1E335A]">
-                  {(['all', 'Ganjil', 'Genap'] as const).map((sem) => (
+                  {(
+                    [
+                      { id: 'all', label: 'Semua Jalur' },
+                      { id: 'inti', label: 'Kurikulum Merdeka' },
+                      { id: 'pengayaan', label: 'Pengayaan' },
+                    ] as const
+                  ).map((tr) => (
                     <button
-                      key={sem}
-                      onClick={() => {
-                        setSemesterFilter(sem);
-                        if (sem !== 'all' && gradeFilter === 'Pengantar SD') {
-                          setGradeFilter('all');
-                        }
-                      }}
+                      key={tr.id}
+                      onClick={() => setTrackFilter(tr.id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                        semesterFilter === sem
+                        trackFilter === tr.id
                           ? 'bg-[#0B1936] dark:bg-[#2563EB] text-white'
                           : 'text-[#354B73] dark:text-[#9CB0D4]'
                       }`}
                     >
-                      {sem === 'all' ? 'Semua Sem' : `Sem ${sem}`}
+                      {tr.label}
                     </button>
                   ))}
                 </div>
@@ -1393,7 +1542,7 @@ function getInitialTabFromUrl(): ActiveTab {
                     setSearchQuery('');
                     setSubjectFilter('all');
                     setGradeFilter('all');
-                    setSemesterFilter('all');
+                    setTrackFilter('all');
                   }}
                   className="text-xs font-semibold text-[#1D4ED8] dark:text-[#38BDF8] hover:underline cursor-pointer"
                 >
@@ -1422,6 +1571,12 @@ function getInitialTabFromUrl(): ActiveTab {
                                 <strong className="text-[#0B1730] dark:text-white">
                                   {topic.gradeRange}
                                 </strong>{' '}
+                                ·{' '}
+                                {topic.curriculumTrack === 'sd_prasyarat'
+                                  ? 'Prasyarat SD (15 Soal)'
+                                  : topic.curriculumTrack === 'pengayaan'
+                                  ? 'Pengayaan'
+                                  : 'Kemendikdasmen'}{' '}
                                 · {topic.estimatedMinutes} mnt
                               </span>
                               <span className="font-mono-num font-semibold text-[#132D5E] dark:text-[#38BDF8]">
@@ -1439,11 +1594,18 @@ function getInitialTabFromUrl(): ActiveTab {
                           <MathText text={topic.summary} />
                         </p>
 
-                        {topic.quickPoints[0] && (
-                          <p className="text-xs text-[#354B73] dark:text-[#93C5FD] bg-[#F4F7FC] dark:bg-[#091428] rounded-xl px-3.5 py-2.5 leading-relaxed">
-                            <strong className="text-[#0B1730] dark:text-white">Inti Cepat: </strong>
-                            <MathText text={topic.quickPoints[0]} />
+                        {TIERED_GUIDES[topic.id]?.analogiDesa ? (
+                          <p className="text-xs text-[#78350F] dark:text-[#FDE68A]/90 bg-[#FFFBEB] dark:bg-[#171A12] border border-[#F59E0B]/30 dark:border-[#78350F]/60 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                            <strong className="text-[#B45309] dark:text-[#FBBF24]">Analogi Mudah: </strong>
+                            <MathText text={TIERED_GUIDES[topic.id].analogiDesa} />
                           </p>
+                        ) : (
+                          topic.quickPoints[0] && (
+                            <p className="text-xs text-[#354B73] dark:text-[#93C5FD] bg-[#F4F7FC] dark:bg-[#091428] rounded-xl px-3.5 py-2.5 leading-relaxed">
+                              <strong className="text-[#0B1730] dark:text-white">Inti Cepat: </strong>
+                              <MathText text={topic.quickPoints[0]} />
+                            </p>
+                          )
                         )}
 
                         <div className="text-xs text-[#64748B] dark:text-[#9CB0D4]">
@@ -1464,9 +1626,11 @@ function getInitialTabFromUrl(): ActiveTab {
                         <div className="flex flex-wrap items-center gap-2">
                           <button
                             onClick={() => handleStartTopicMode(topic.id, 'latihan')}
-                            className="px-3 py-2 rounded-xl bg-[#EEF2F9] dark:bg-[#152544] text-[#0B1730] dark:text-[#CBD8F0] text-xs font-semibold hover:opacity-90 cursor-pointer"
+                            className="px-3 py-2 rounded-xl bg-[#EEF2F9] dark:bg-[#152544] text-[#0B1730] dark:text-[#CBD8F0] text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap shrink-0 tabular-nums"
                           >
-                            Latihan
+                            {topic.id === 'mtk-sd-0-dasar'
+                              ? `Latihan SD → SMP (${topic.questions.length})`
+                              : `Latihan (${topic.questions.length})`}
                           </button>
                           <button
                             onClick={() => handleStartTopicMode(topic.id, 'kuis')}
@@ -1538,6 +1702,13 @@ function getInitialTabFromUrl(): ActiveTab {
             }
             isOffline={isOffline}
           />
+        ) : activeTab === 'forum' ? (
+          <SantriMediaForumView
+            currentUser={currentUser}
+            studentState={studentState}
+            activeVisitorName={activeVisitorName}
+            isOffline={isOffline}
+          />
         ) : activeTab === 'login' ? (
           <LoginPageView
             currentUser={currentUser}
@@ -1583,7 +1754,7 @@ function getInitialTabFromUrl(): ActiveTab {
 
       {/* ==================== CLEAN FOOTER ==================== */}
       <footer className="border-t border-[#DCE4F0] dark:border-[#182B4E] bg-white dark:bg-[#0B162C] mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5 text-xs text-[#4A5B7C] dark:text-[#9CB0D4]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-5 text-xs text-[#4A5B7C] dark:text-[#9CB0D4]">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2.5">
               <FimaLogo size="sm" />

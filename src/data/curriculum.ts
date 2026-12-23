@@ -1,5 +1,7 @@
 import { BadgeDefinition, LearningTopic, QuestionItem } from '../types';
 import { MATH_EXTRA_TOPICS } from './curriculumMathExtra';
+import { EXTRA_MATH_QUESTIONS } from './extraQuestionsMath';
+import { EXTRA_PHYSICS_QUESTIONS } from './extraQuestionsPhysics';
 import { PHYSICS_EXTRA_TOPICS } from './curriculumPhysicsExtra';
 
 const BASE_TOPICS: LearningTopic[] = [
@@ -10,17 +12,19 @@ const BASE_TOPICS: LearningTopic[] = [
     grade: 'Pengantar SD',
     semester: 'Prasyarat',
     subject: 'matematika',
-    title: 'Konsep Dasar Matematika SD (Pengantar & Prasyarat)',
+    title: 'Konsep Dasar Matematika SD (Jembatan ke SMP)',
     gradeRange: 'Pengantar SD · Prasyarat SMP',
-    estimatedMinutes: 14,
+    curriculumTrack: 'sd_prasyarat',
+    chapterLabel: 'Pengantar',
+    estimatedMinutes: 25,
     summary:
-      'Fondasi penting dari jenjang SD sebelum masuk SMP: aturan operasi hitung KABATAKU, KPK & FPB, pecahan-desimal-persen dasar, serta konversi satuan dan keliling/luas bangun datar sederhana.',
+      'Fondasi mandiri dari jenjang SD menuju Matematika SMP Kurikulum Merdeka: KABATAKU, nilai tempat, KPK & FPB, pecahan–desimal–persen, satuan, rata-rata, keliling/luas bangun datar, hingga jembatan suhu negatif, skala, dan pra-aljabar (15 soal bertingkat: Sangat Mudah → Sedang → Jembatan SMP).',
     coreConcept:
       'Matematika SMP dibangun langsung di atas 4 pilar berhitung SD: urutan operasi yang benar (KABATAKU), pemecahan faktor bilangan (FPB & KPK), kesetaraan pecahan–desimal–persen, serta ketelitian satuan panjang, massa, waktu, dan bangun datar.',
     quickPoints: [
       'Urutan hitung KABATAKU: kerjakan Tanda Kurung lebih dulu, lalu Kali/Bagi (dari kiri ke kanan), baru Tambah/Kurang.',
       'FPB dipakai saat membagi barang ke beberapa paket sama banyak; KPK dipakai saat menentukan waktu bertemu atau menyamakan penyebut.',
-      'Keliling persegi panjang $K = 2(p + l)$ dan luas segitiga $L = \\frac{1}{2} \\times \\text{alas} \\times \\text{tinggi}$.',
+      'Latihan bertingkat 15 soal: mulai dari Level 1 Sangat Mudah (6 soal), Level 2 Sedang (5 soal), hingga Level 3 Jembatan ke SMP (4 soal) sebagai pemanasan sebelum Bab 1 Kelas 7.',
     ],
     keyFormulas: [
       {
@@ -160,6 +164,139 @@ const BASE_TOPICS: LearningTopic[] = [
           'Pagar selalu berada di tepi (Keliling), bukan menutupi permukaan (Luas). Jangan lupa mengurangkan lebar pintu.',
         relatedBasic: 'Keliling persegi panjang.',
         relatedAdvanced: 'Pemodelan keliling bangun dengan aljabar (PLSV) & bangun ruang.',
+      },
+      {
+        id: 'sd-m0-6',
+        topicId: 'mtk-sd-0-dasar',
+        subject: 'matematika',
+        subtopic: 'Mudah: Nilai Tempat & Pembulatan',
+        difficulty: 'dasar',
+        isTka: false,
+        question:
+          'Pada bilangan $74.825$, selisih antara nilai angka $4$ dan nilai angka $8$ adalah...',
+        formula: '\\text{Nilai angka} = \\text{digit} \\times \\text{nilai tempat}',
+        options: ['$3.200$', '$4.800$', '$3.920$', '$4$'],
+        correctIndex: 0,
+        explanation:
+          'Angka $4$ menempati posisi ribuan sehingga nilainya $4.000$. Angka $8$ menempati posisi ratusan sehingga nilainya $800$. Selisihnya adalah $4.000 - 800 = 3.200$.',
+        conceptTip:
+          'Bedakan "angka" (mis. $4$ dan $8$) dengan "nilai angka" (mis. $4.000$ dan $800$).',
+        relatedBasic: 'Nilai tempat satuan, puluhan, ratusan, dan ribuan.',
+        relatedAdvanced: 'Notasi ilmiah dan bilangan berpangkat di Kelas VIII.',
+      },
+      {
+        id: 'sd-m0-7',
+        topicId: 'mtk-sd-0-dasar',
+        subject: 'matematika',
+        subtopic: 'Mudah: Luas Segitiga Siku-Siku',
+        difficulty: 'dasar',
+        isTka: false,
+        question:
+          'Sebuah taman berbentuk segitiga memiliki panjang alas $14\\text{ m}$ dan tinggi $8\\text{ m}$. Luas taman tersebut adalah...',
+        formula: 'L_{\\triangle} = \\frac{1}{2} \\times a \\times t',
+        options: ['$112\\text{ m}^2$', '$56\\text{ m}^2$', '$44\\text{ m}^2$', '$22\\text{ m}^2$'],
+        correctIndex: 1,
+        explanation:
+          'Luas segitiga $= \\frac{1}{2} \\times 14 \\times 8 = 7 \\times 8 = 56\\text{ m}^2$.',
+        conceptTip:
+          'Jangan lupa faktor $\\frac{1}{2}$ pada luas segitiga—bagi dulu bilangan genap dengan $2$ agar perkalian lebih ringan.',
+        relatedBasic: 'Perkalian bilangan genap dan luas persegi panjang.',
+        relatedAdvanced: 'Luas permukaan prisma, limas, dan Teorema Pythagoras SMP.',
+      },
+      {
+        id: 'sd-m0-8',
+        topicId: 'mtk-sd-0-dasar',
+        subject: 'matematika',
+        subtopic: 'Menengah: Konversi Satuan Panjang & Waktu',
+        difficulty: 'menengah',
+        isTka: false,
+        question:
+          'Santri mengikuti jalan sehat liburan sejauh $2{,}4\\text{ km}$. Pada pos istirahat pertama ia sudah menempuh $850\\text{ m}$, lalu berjalan lagi $650\\text{ m}$. Sisa jarak menuju garis finis adalah...',
+        formula: '1\\text{ km} = 1.000\\text{ m}',
+        options: ['$800\\text{ m}$', '$900\\text{ m}$', '$1.000\\text{ m}$', '$1.500\\text{ m}$'],
+        correctIndex: 1,
+        explanation:
+          'Ubah dulu ke meter: $2{,}4\\text{ km} = 2.400\\text{ m}$. Jarak yang sudah ditempuh $= 850 + 650 = 1.500\\text{ m}$. Sisa jarak $= 2.400 - 1.500 = 900\\text{ m}$.',
+        conceptTip:
+          'Selalu samakan satuan ke satuan yang ditanyakan sebelum menjumlahkan atau mengurangkan.',
+        relatedBasic: 'Tangga satuan panjang (km, hm, dam, m, dm, cm, mm).',
+        relatedAdvanced: 'Pengukuran satuan SI dan kelajuan di IPA Fisika Kelas VII.',
+      },
+      {
+        id: 'sd-m0-9',
+        topicId: 'mtk-sd-0-dasar',
+        subject: 'matematika',
+        subtopic: 'Menengah: Rata-Rata Data Sederhana',
+        difficulty: 'menengah',
+        isTka: false,
+        question:
+          'Catatan jumlah halaman buku yang dibaca Fatimah selama $5$ hari liburan adalah $12, 18, 15, 20,$ dan $10$ halaman. Rata-rata halaman yang dibaca per hari adalah...',
+        formula: '\\bar{x} = \\frac{\\text{Jumlah seluruh data}}{\\text{Banyak data}}',
+        options: ['$14$ halaman', '$15$ halaman', '$16$ halaman', '$17$ halaman'],
+        correctIndex: 1,
+        explanation:
+          'Jumlah halaman $= 12 + 18 + 15 + 20 + 10 = 75$ halaman. Banyak hari $= 5$. Rata-rata $= 75 \\div 5 = 15$ halaman per hari.',
+        conceptTip:
+          'Pasangkan angka yang mudah membentuk puluhan ($12 + 18 = 30$ dan $20 + 10 = 30$) agar menjumlah cepat tanpa salah.',
+        relatedBasic: 'Penjumlahan dan pembagian bilangan cacah.',
+        relatedAdvanced: 'Bab 6 Data dan Diagram (Kelas VII) serta Statistika (Kelas VIII).',
+      },
+      {
+        id: 'sd-m0-10',
+        topicId: 'mtk-sd-0-dasar',
+        subject: 'matematika',
+        subtopic: 'Jembatan SMP: Bilangan Negatif & Suhu',
+        difficulty: 'lanjutan',
+        isTka: false,
+        question:
+          '[Jembatan ke SMP] Suhu di dalam ruang pendingin buah mula-mula $-4^\\circ\\text{C}$. Setelah listrik padam selama $2$ jam, suhunya naik $9^\\circ\\text{C}$. Suhu ruang pendingin sekarang adalah...',
+        formula: 'T_{\\text{akhir}} = T_{\\text{awal}} + \\Delta T',
+        options: ['$-13^\\circ\\text{C}$', '$5^\\circ\\text{C}$', '$-5^\\circ\\text{C}$', '$13^\\circ\\text{C}$'],
+        correctIndex: 1,
+        explanation:
+          'Bayangkan garis bilangan suhu: dari $-4$, naik $4$ langkah sampai di titik $0^\\circ\\text{C}$. Sisa kenaikan $= 9 - 4 = 5$ langkah di atas nol, sehingga suhu akhir $= 5^\\circ\\text{C}$.',
+        conceptTip:
+          'Ini adalah gerbang utama menuju Kelas 7 Bab 1 (Bilangan Bulat): selalu gunakan titik $0$ sebagai batu loncatan.',
+        relatedBasic: 'Membaca termometer dan garis bilangan.',
+        relatedAdvanced: 'Operasi bilangan bulat negatif (Kelas VII Bab 1).',
+      },
+      {
+        id: 'sd-m0-11',
+        topicId: 'mtk-sd-0-dasar',
+        subject: 'matematika',
+        subtopic: 'Jembatan SMP: Rasio & Skala Peta',
+        difficulty: 'lanjutan',
+        isTka: true,
+        question:
+          '[Jembatan ke SMP · TKA] Jarak dua kota pada peta adalah $6\\text{ cm}$. Jika peta menggunakan skala $1 : 250.000$, jarak sebenarnya kedua kota tersebut adalah...',
+        formula: 'J_s = J_p \\times \\text{Penyebut Skala}',
+        options: ['$1{,}5\\text{ km}$', '$15\\text{ km}$', '$150\\text{ km}$', '$25\\text{ km}$'],
+        correctIndex: 1,
+        explanation:
+          'Jarak sebenarnya $= 6 \\times 250.000\\text{ cm} = 1.500.000\\text{ cm}$. Karena $1\\text{ km} = 100.000\\text{ cm}$, maka $1.500.000 \\div 100.000 = 15\\text{ km}$.',
+        conceptTip:
+          'Cara cepat mengubah cm ke km: coret $5$ angka nol di belakangnya ($1.500.000\\text{ cm} \\to 15\\text{ km}$).',
+        relatedBasic: 'Perkalian bilangan ribuan dan konversi cm ke km.',
+        relatedAdvanced: 'Rasio (Perbandingan) Kelas VII Bab 3 dan Kesebangunan Bab 5.',
+      },
+      {
+        id: 'sd-m0-12',
+        topicId: 'mtk-sd-0-dasar',
+        subject: 'matematika',
+        subtopic: 'Jembatan SMP: Bilangan Misteri (Pra-Aljabar)',
+        difficulty: 'lanjutan',
+        isTka: true,
+        question:
+          '[Jembatan ke SMP · TKA] Tiga buah buku tulis yang harganya sama ditambah sebuah pena seharga $\\text{Rp }6.000$ memiliki harga total $\\text{Rp }21.000$. Jika harga satu buku ditulis sebagai $x$, berapakah nilai $x$?',
+        formula: '3x + 6.000 = 21.000',
+        options: ['$\\text{Rp }4.000$', '$\\text{Rp }5.000$', '$\\text{Rp }7.000$', '$\\text{Rp }9.000$'],
+        correctIndex: 1,
+        explanation:
+          'Kurangkan dulu harga pena dari total: harga $3$ buku $= 21.000 - 6.000 = 15.000$. Maka harga $1$ buku ($x$) $= 15.000 \\div 3 = \\text{Rp }5.000$.',
+        conceptTip:
+          'Huruf $x$ hanyalah kotak misteri pengganti angka yang belum diketahui—inilah kunci agar Bentuk Aljabar (Kelas 7 Bab 4) terasa mudah!',
+        relatedBasic: 'Hubungan kebalikan tambah–kurang dan kali–bagi.',
+        relatedAdvanced: 'Bentuk Aljabar (Kelas VII Bab 4) dan PLSV (Kelas VIII Bab 3).',
       },
     ],
   },
@@ -381,7 +518,7 @@ const BASE_TOPICS: LearningTopic[] = [
         linkedTopicId: 'mtk-vii-aljabar',
       },
       {
-        title: 'Perbandingan dan Skala (Sem Genap)',
+        title: 'Rasio (Perbandingan) & Skala (Bab 3)',
         level: 'lanjutan',
         summary: 'Menggunakan pecahan dan perbandingan untuk menyelesaikan skala dan debit.',
         linkedTopicId: 'mtk-vii-3-rasio',
@@ -1825,7 +1962,7 @@ const BASE_TOPICS: LearningTopic[] = [
     ],
     advancedConcepts: [
       {
-        title: 'Gerak Lurus & Hukum Newton (Sem Genap)',
+        title: 'Gerak dan Gaya (Bab 4)',
         level: 'lanjutan',
         summary: 'Melanjutkan konsep energi termal ke kajian kinematika gerak dan gaya.',
         linkedTopicId: 'fis-smp-2-gerak-newton',
@@ -2271,7 +2408,7 @@ const BASE_TOPICS: LearningTopic[] = [
     ],
     basicConcepts: [
       {
-        title: 'Usaha, Energi & Gerak Periodik (Sem Ganjil)',
+        title: 'Usaha, Energi & Pesawat Sederhana (Kelas VIII)',
         level: 'dasar',
         summary: 'Gelombang memindahkan energi getaran tanpa memindahkan partikel mediumnya secara permanen.',
         linkedTopicId: 'fis-smp-3-usaha-pesawat',
@@ -2279,7 +2416,7 @@ const BASE_TOPICS: LearningTopic[] = [
     ],
     advancedConcepts: [
       {
-        title: 'Cahaya & Alat Optik (Sem Genap)',
+        title: 'Cahaya & Alat Optik (Pengayaan)',
         level: 'lanjutan',
         summary: 'Cahaya merupakan gelombang elektromagnetik yang mengalami pemantulan dan pembiasan.',
         linkedTopicId: 'fis-smp-5-cahaya-optik',
@@ -2580,7 +2717,7 @@ const BASE_TOPICS: LearningTopic[] = [
     ],
     basicConcepts: [
       {
-        title: 'Listrik Statis & Beda Potensial (Sem Ganjil)',
+        title: 'Listrik Statis & Beda Potensial (Pengayaan)',
         level: 'dasar',
         summary: 'Arus listrik dinamis terjadi akibat muatan bergerak dari potensial tinggi ke potensial rendah.',
         linkedTopicId: 'fis-ix-listrik-statis',
@@ -2588,7 +2725,7 @@ const BASE_TOPICS: LearningTopic[] = [
     ],
     advancedConcepts: [
       {
-        title: 'Kemagnetan & Induksi Elektromagnetik (Sem Genap)',
+        title: 'Kemagnetan & Induksi Elektromagnetik (Pengayaan)',
         level: 'lanjutan',
         summary: 'Arus listrik menghasilkan medan magnet serta menggerakkan motor dan transformator.',
         linkedTopicId: 'fis-ix-kemagnetan',
@@ -2690,20 +2827,403 @@ const BASE_TOPICS: LearningTopic[] = [
   },
 ];
 
+interface KemendikdasmenAlignment {
+  order: number;
+  grade: LearningTopic['grade'];
+  semester: LearningTopic['semester'];
+  title: string;
+  gradeRange: string;
+  curriculumTrack: NonNullable<LearningTopic['curriculumTrack']>;
+  chapterLabel: string;
+}
+
+const KEMENDIKDASMEN_ALIGNMENT: Record<string, KemendikdasmenAlignment> = {
+  // Pengantar SD -> Jembatan ke Matematika SMP
+  'mtk-sd-0-dasar': {
+    order: 0,
+    grade: 'Pengantar SD',
+    semester: 'Prasyarat',
+    title: 'Konsep Dasar Matematika SD (Jembatan ke SMP)',
+    gradeRange: 'Pengantar SD · Prasyarat SMP',
+    curriculumTrack: 'sd_prasyarat',
+    chapterLabel: 'Pengantar',
+  },
+
+  // === MATEMATIKA SMP — KURIKULUM MERDEKA (KEMENDIKDASMEN) ===
+  // Kelas 7
+  'mtk-vii-1-bilangan-bulat': {
+    order: 1,
+    grade: 'Kelas VII',
+    semester: 'Ganjil',
+    title: 'Bab 1. Bilangan Bulat',
+    gradeRange: 'Kelas VII · Bab 1',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 1',
+  },
+  'mtk-vii-2-bilangan-rasional': {
+    order: 2,
+    grade: 'Kelas VII',
+    semester: 'Ganjil',
+    title: 'Bab 2. Bilangan Rasional',
+    gradeRange: 'Kelas VII · Bab 2',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 2',
+  },
+  'mtk-vii-3-rasio': {
+    order: 3,
+    grade: 'Kelas VII',
+    semester: 'Ganjil',
+    title: 'Bab 3. Rasio (Perbandingan)',
+    gradeRange: 'Kelas VII · Bab 3',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 3',
+  },
+  'mtk-vii-aljabar': {
+    order: 4,
+    grade: 'Kelas VII',
+    semester: 'Genap',
+    title: 'Bab 4. Bentuk Aljabar',
+    gradeRange: 'Kelas VII · Bab 4',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 4',
+  },
+  'mtk-ix-kesebangunan': {
+    order: 5,
+    grade: 'Kelas VII',
+    semester: 'Genap',
+    title: 'Bab 5. Kesebangunan',
+    gradeRange: 'Kelas VII · Bab 5',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 5',
+  },
+  'mtk-vii-penyajian-data': {
+    order: 6,
+    grade: 'Kelas VII',
+    semester: 'Genap',
+    title: 'Bab 6. Data dan Diagram',
+    gradeRange: 'Kelas VII · Bab 6',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 6',
+  },
+  // Kelas 8
+  'mtk-viii-1-pangkat-akar': {
+    order: 7,
+    grade: 'Kelas VIII',
+    semester: 'Ganjil',
+    title: 'Bab 1. Bilangan Berpangkat',
+    gradeRange: 'Kelas VIII · Bab 1',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 1',
+  },
+  'mtk-viii-2-pythagoras': {
+    order: 8,
+    grade: 'Kelas VIII',
+    semester: 'Ganjil',
+    title: 'Bab 2. Teorema Pythagoras',
+    gradeRange: 'Kelas VIII · Bab 2',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 2',
+  },
+  'mtk-viii-3-plsv-ptlsv': {
+    order: 9,
+    grade: 'Kelas VIII',
+    semester: 'Ganjil',
+    title: 'Bab 3. Persamaan Linier dan Pertidaksamaan Linier Satu Variabel',
+    gradeRange: 'Kelas VIII · Bab 3',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 3',
+  },
+  'mtk-viii-relasi-fungsi': {
+    order: 10,
+    grade: 'Kelas VIII',
+    semester: 'Genap',
+    title: 'Bab 4. Relasi dan Fungsi',
+    gradeRange: 'Kelas VIII · Bab 4',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 4',
+  },
+  'mtk-viii-garis-lurus': {
+    order: 11,
+    grade: 'Kelas VIII',
+    semester: 'Genap',
+    title: 'Bab 5. Persamaan Garis Lurus',
+    gradeRange: 'Kelas VIII · Bab 5',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 5',
+  },
+  'mtk-viii-statistika': {
+    order: 12,
+    grade: 'Kelas VIII',
+    semester: 'Genap',
+    title: 'Bab 6. Statistika',
+    gradeRange: 'Kelas VIII · Bab 6',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 6',
+  },
+  // Kelas 9
+  'mtk-ix-1-spldv': {
+    order: 13,
+    grade: 'Kelas IX',
+    semester: 'Ganjil',
+    title: 'Bab 1. Sistem Persamaan Linear Dua Variabel',
+    gradeRange: 'Kelas IX · Bab 1',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 1',
+  },
+  'mtk-ix-2-bangun-ruang': {
+    order: 14,
+    grade: 'Kelas IX',
+    semester: 'Ganjil',
+    title: 'Bab 2. Bangun Ruang',
+    gradeRange: 'Kelas IX · Bab 2',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 2',
+  },
+  'mtk-ix-transformasi': {
+    order: 15,
+    grade: 'Kelas IX',
+    semester: 'Genap',
+    title: 'Bab 3. Transformasi Geometri dan Kekongruenan',
+    gradeRange: 'Kelas IX · Bab 3',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 3',
+  },
+  'mtk-smp-6-statistika-peluang': {
+    order: 16,
+    grade: 'Kelas IX',
+    semester: 'Genap',
+    title: 'Bab 4. Peluang dan Pemilihan Sampel',
+    gradeRange: 'Kelas IX · Bab 4',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 4',
+  },
+
+  // Pengayaan Matematika SMP (Pendalaman Tambahan)
+  'mtk-vii-garis-sudut-bangun': {
+    order: 101,
+    grade: 'Kelas VII',
+    semester: 'Genap',
+    title: 'Garis, Sudut & Bangun Datar',
+    gradeRange: 'Kelas VII · Pengayaan',
+    curriculumTrack: 'pengayaan',
+    chapterLabel: 'Pengayaan',
+  },
+  'mtk-viii-pola-barisan': {
+    order: 102,
+    grade: 'Kelas VIII',
+    semester: 'Ganjil',
+    title: 'Pola & Barisan Bilangan',
+    gradeRange: 'Kelas VIII · Pengayaan',
+    curriculumTrack: 'pengayaan',
+    chapterLabel: 'Pengayaan',
+  },
+  'mtk-viii-lingkaran': {
+    order: 103,
+    grade: 'Kelas VIII',
+    semester: 'Genap',
+    title: 'Lingkaran & Garis Singgung',
+    gradeRange: 'Kelas VIII · Pengayaan',
+    curriculumTrack: 'pengayaan',
+    chapterLabel: 'Pengayaan',
+  },
+  'mtk-viii-bangun-ruang-datar': {
+    order: 104,
+    grade: 'Kelas VIII',
+    semester: 'Genap',
+    title: 'Bangun Ruang Sisi Datar',
+    gradeRange: 'Kelas VIII · Pengayaan',
+    curriculumTrack: 'pengayaan',
+    chapterLabel: 'Pengayaan',
+  },
+  'mtk-ix-3-fungsi-kuadrat': {
+    order: 105,
+    grade: 'Kelas IX',
+    semester: 'Ganjil',
+    title: 'Persamaan & Fungsi Kuadrat',
+    gradeRange: 'Kelas IX · Pengayaan',
+    curriculumTrack: 'pengayaan',
+    chapterLabel: 'Pengayaan',
+  },
+
+  // === IPA SMP BERMUATAN FISIKA — KURIKULUM MERDEKA (KEMENDIKDASMEN) ===
+  // Kelas 7
+  'fis-vii-1-sains-pengukuran': {
+    order: 1,
+    grade: 'Kelas VII',
+    semester: 'Ganjil',
+    title: 'Bab 1. Hakikat Ilmu Sains dan Metode Ilmiah (Pengukuran)',
+    gradeRange: 'Kelas VII · Bab 1',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 1',
+  },
+  'fis-vii-2-zat-perubahannya': {
+    order: 2,
+    grade: 'Kelas VII',
+    semester: 'Ganjil',
+    title: 'Bab 2. Zat dan Perubahannya (Wujud Zat dan Massa Jenis)',
+    gradeRange: 'Kelas VII · Bab 2',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 2',
+  },
+  'fis-smp-1-pengukuran-kalor': {
+    order: 3,
+    grade: 'Kelas VII',
+    semester: 'Ganjil',
+    title: 'Bab 3. Suhu, Kalor, dan Pemuaian',
+    gradeRange: 'Kelas VII · Bab 3',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 3',
+  },
+  'fis-smp-2-gerak-newton': {
+    order: 4,
+    grade: 'Kelas VII',
+    semester: 'Genap',
+    title: 'Bab 4. Gerak dan Gaya',
+    gradeRange: 'Kelas VII · Bab 4',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 4',
+  },
+  'fis-vii-bumi-tata-surya': {
+    order: 5,
+    grade: 'Kelas VII',
+    semester: 'Genap',
+    title: 'Bab 7. Bumi dan Tata Surya',
+    gradeRange: 'Kelas VII · Bab 7',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 7',
+  },
+  // Kelas 8
+  'fis-smp-3-usaha-pesawat': {
+    order: 6,
+    grade: 'Kelas VIII',
+    semester: 'Ganjil',
+    title: 'Bab 3. Usaha, Energi, dan Pesawat Sederhana',
+    gradeRange: 'Kelas VIII · Bab 3',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 3',
+  },
+  'fis-smp-4-tekanan-gelombang': {
+    order: 7,
+    grade: 'Kelas VIII',
+    semester: 'Genap',
+    title: 'Bab 4. Getaran, Gelombang, dan Cahaya',
+    gradeRange: 'Kelas VIII · Bab 4',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 4',
+  },
+  'fis-viii-6-struktur-bumi': {
+    order: 8,
+    grade: 'Kelas VIII',
+    semester: 'Genap',
+    title: 'Bab 6. Struktur Bumi dan Perkembangannya (Lempeng Tektonik & Gempa)',
+    gradeRange: 'Kelas VIII · Bab 6',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 6',
+  },
+  // Kelas 9
+  'fis-ix-tekanan-zat': {
+    order: 9,
+    grade: 'Kelas IX',
+    semester: 'Ganjil',
+    title: 'Bab 3. Tekanan',
+    gradeRange: 'Kelas IX · Bab 3',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 3',
+  },
+  'fis-smp-6-listrik': {
+    order: 10,
+    grade: 'Kelas IX',
+    semester: 'Genap',
+    title: 'Bab 4. Listrik, Magnet, dan Sumber Energi Alternatif',
+    gradeRange: 'Kelas IX · Bab 4',
+    curriculumTrack: 'kurikulum_merdeka',
+    chapterLabel: 'Bab 4',
+  },
+
+  // Pengayaan IPA Fisika SMP (Pendalaman Tambahan)
+  'fis-viii-gerak-sistem-tubuh': {
+    order: 101,
+    grade: 'Kelas VIII',
+    semester: 'Ganjil',
+    title: 'Gerak & Sistem Rangka–Otot Tubuh',
+    gradeRange: 'Kelas VIII · Pengayaan',
+    curriculumTrack: 'pengayaan',
+    chapterLabel: 'Pengayaan',
+  },
+  'fis-smp-5-cahaya-optik': {
+    order: 102,
+    grade: 'Kelas VIII',
+    semester: 'Genap',
+    title: 'Cahaya, Cermin & Alat Optik',
+    gradeRange: 'Kelas VIII · Pengayaan',
+    curriculumTrack: 'pengayaan',
+    chapterLabel: 'Pengayaan',
+  },
+  'fis-ix-listrik-statis': {
+    order: 103,
+    grade: 'Kelas IX',
+    semester: 'Ganjil',
+    title: 'Listrik Statis & Hukum Coulomb',
+    gradeRange: 'Kelas IX · Pengayaan',
+    curriculumTrack: 'pengayaan',
+    chapterLabel: 'Pengayaan',
+  },
+  'fis-ix-kemagnetan': {
+    order: 104,
+    grade: 'Kelas IX',
+    semester: 'Genap',
+    title: 'Kemagnetan, Induksi & Transformator',
+    gradeRange: 'Kelas IX · Pengayaan',
+    curriculumTrack: 'pengayaan',
+    chapterLabel: 'Pengayaan',
+  },
+};
+
+const DIFFICULTY_RANK: Record<QuestionItem['difficulty'], number> = {
+  dasar: 0,
+  menengah: 1,
+  lanjutan: 2,
+};
+
 export const LEARNING_TOPICS: LearningTopic[] = [
   ...BASE_TOPICS,
   ...MATH_EXTRA_TOPICS,
   ...PHYSICS_EXTRA_TOPICS,
-].sort((a, b) => {
-  if (a.subject !== b.subject) return a.subject === 'matematika' ? -1 : 1;
-  return a.order - b.order;
-});
+]
+  .map((topic) => {
+    const aligned = KEMENDIKDASMEN_ALIGNMENT[topic.id];
+    const extraQuestions = [
+      ...(EXTRA_MATH_QUESTIONS[topic.id] || []),
+      ...(EXTRA_PHYSICS_QUESTIONS[topic.id] || []),
+    ];
+    const mergedQuestions = [...topic.questions, ...extraQuestions].sort(
+      (a, b) => DIFFICULTY_RANK[a.difficulty] - DIFFICULTY_RANK[b.difficulty]
+    );
+    if (!aligned) {
+      return { ...topic, questions: mergedQuestions };
+    }
+    return {
+      ...topic,
+      order: aligned.order,
+      grade: aligned.grade,
+      semester: aligned.semester,
+      title: aligned.title,
+      gradeRange: aligned.gradeRange,
+      curriculumTrack: aligned.curriculumTrack,
+      chapterLabel: aligned.chapterLabel,
+      questions: mergedQuestions,
+    };
+  })
+  .sort((a, b) => {
+    if (a.subject !== b.subject) return a.subject === 'matematika' ? -1 : 1;
+    return a.order - b.order;
+  });
 
 export const BADGE_DEFINITIONS: BadgeDefinition[] = [
   {
     id: 'langkah-pertama',
     title: 'Langkah Pertama',
-    description: 'Menyelesaikan latihan soal, kuis, atau TKA pertama di FIMA Learning.',
+    description: 'Menyelesaikan latihan soal, kuis, atau TKA pertama di FIMA Learning ID.',
     requirementLabel: 'Selesaikan 1 sesi soal',
     category: 'konsistensi',
     xpBonus: 50,

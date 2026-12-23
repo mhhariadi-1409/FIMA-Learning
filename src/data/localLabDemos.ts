@@ -881,4 +881,29 @@ export const LOCAL_LAB_DEMOS: Record<string, LocalLabDemoInfo> = {
     joyTip:
       'Pada soal trafo, tegangan selalu SEBANDING lurus dengan jumlah lilitan (Vp/Vs = Np/Ns), sedangkan arusnya berbalik arah!',
   },
+  'fis-viii-6-struktur-bumi': {
+    topicId: 'fis-viii-6-struktur-bumi',
+    simpleAnalogy:
+      'Bayangkan Bumi seperti telur rebus yang kulitnya retak-retak: kulit tipisnya adalah kerak Bumi (tempat rumah, sawah, dan desa kita), putih telurnya adalah mantel tebal, dan kuning telurnya adalah inti Bumi yang sangat panas. Kepingan kulit telur yang retak itu bisa bergeser pelan—ketika saling bertumbukan atau bergesekan kuat, tanah kita ikut bergetar dan terjadilah gempa bumi.',
+    noJumpSteps: [
+      'Kenali dulu 4 lapisan Bumi dari luar ke dalam: Kerak (tipis tempat tinggal kita), Mantel (tebal dan panas), Inti Luar (cair), dan Inti Dalam (padat di pusat).',
+      'Pahami 3 gerak kepingan tanah (lempeng): bertumbukan (bikin gempa besar & gunung berapi), saling menjauh, atau saling bergeser menyamping.',
+      'Jika ada gempa, gelombang yang paling cepat tiba disebut gelombang P, disusul gelombang S; makin lama jedanya, makin jauh pusat gempa dari tempat kita.',
+    ],
+    localLabTitle: 'Praktikum Lempeng Bumi Pakai Baskom & Kerupuk / Biskuit',
+    localMaterials: [
+      '1 baskom atau ember berisi air jernih',
+      '2 potong biskuit / daun mangga kering / styrofoam tipis',
+      '1 butir telur rebus (opsional, untuk melihat lapisan mirip Bumi)',
+    ],
+    tryAtHomeSteps: [
+      'Letakkan 2 potong daun kering atau styrofoam di atas air baskom—anggap itu lempeng tanah di atas mantel Bumi.',
+      'Gerakkan tangan pelan di air agar kedua potongan saling bertumbukan: lihat bagaimana ujungnya mendorong atau naik ke atas.',
+      'Geserkan kedua potongan saling berpapasan: rasakan sedikit guncangan saat tepinya tersangkut lalu lepas tiba-tiba—begitulah gempa terjadi.',
+    ],
+    observationTakeaway:
+      'Permukaan Bumi tidak diam kaku; lempeng-lempeng raksasa bergerak pelan tiap tahun sehingga Indonesia yang berada di pertemuan lempeng wajib memahami kesiapsiagaan gempa.',
+    joyTip:
+      'Saat gempa terasa: ingat 3 kata mudah — Merunduk, Berlindung di bawah meja kuat, dan Berpegangan. Saat di pantai dan air laut surut tiba-tiba, segera lari ke tempat tinggi!',
+  },
 };

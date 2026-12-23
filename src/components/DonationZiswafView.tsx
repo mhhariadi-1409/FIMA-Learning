@@ -295,7 +295,7 @@ export const DonationZiswafView: React.FC<DonationZiswafViewProps> = ({
           <div className="space-y-3 max-w-3xl">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#FDE68A]">
               <HeartHandshake className="w-4 h-4 text-[#FBBF24]" />
-              <span>Dukungan Komunitas FIMA Learning</span>
+              <span>Dukungan Komunitas FIMA Learning ID</span>
             </div>
             <h1 className="text-2xl md:text-4xl font-extrabold leading-tight">
               Donasi Sukarela via OVO / QRIS
@@ -334,7 +334,7 @@ export const DonationZiswafView: React.FC<DonationZiswafViewProps> = ({
                 Sukarela · Akun OVO / QRIS
               </div>
               <h2 className="text-xl md:text-2xl font-bold text-[#0B1730] dark:text-white">
-                Dukung FIMA Learning Tetap Gratis untuk Semua Pelajar
+                Dukung FIMA Learning ID Tetap Gratis untuk Semua Pelajar
               </h2>
               <p className="text-sm font-medium text-[#4A5B7C] dark:text-[#9CB0D4]">
                 Setiap kontribusi membantu menjaga platform tetap terbuka, ringan, dan bebas iklan.
@@ -534,7 +534,7 @@ export const DonationZiswafView: React.FC<DonationZiswafViewProps> = ({
                   <div className="mx-auto w-56 h-56 sm:w-64 sm:h-64 rounded-2xl bg-white p-3 border border-[#DCE4F0] shadow-sm flex items-center justify-center">
                     <img
                       src={config.ovoQrDataUrl}
-                      alt="QR Code OVO FIMA Learning"
+                      alt="QR Code OVO FIMA Learning ID"
                       className="w-full h-full object-contain"
                     />
                   </div>
@@ -554,7 +554,7 @@ export const DonationZiswafView: React.FC<DonationZiswafViewProps> = ({
                     <p className="text-xs text-[#4A5B7C] dark:text-[#9CB0D4] leading-relaxed">
                       {isSuperAdmin
                         ? 'Unggah tangkapan layar / gambar QR Code OVO atau QRIS resmi (PNG/JPG) dengan tombol di bawah atau seret file ke kotak ini agar tampil di seluruh perangkat.'
-                        : 'QR Code OVO resmi sedang disiapkan oleh pengelola FIMA Learning. Anda tetap dapat menyalin nomor tujuan OVO di atas.'}
+                        : 'QR Code OVO resmi sedang disiapkan oleh pengelola FIMA Learning ID. Anda tetap dapat menyalin nomor tujuan OVO di atas.'}
                     </p>
                   </div>
                 </div>
