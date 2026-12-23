@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { AccountAndReviewView } from './components/AccountAndReviewView';
 import { AnalyticsReport } from './components/AnalyticsReport';
+import { ComputerOfficeView } from './components/ComputerOfficeView';
 import { DailyLifeRelationsView } from './components/DailyLifeRelationsView';
 import { DonationZiswafView } from './components/DonationZiswafView';
 import { EsurveyView } from './components/EsurveyView';
@@ -106,6 +107,7 @@ type ActiveTab =
   | 'esurvey'
   | 'glosarium'
   | 'donasi'
+  | 'komputer'
   | 'forum'
   | 'login'
   | 'pengguna'
@@ -184,6 +186,7 @@ const VALID_INITIAL_TABS: readonly ActiveTab[] = [
   'esurvey',
   'glosarium',
   'donasi',
+  'komputer',
   'forum',
   'login',
   'pengguna',
@@ -200,6 +203,7 @@ const TAB_SEO_TITLES: Record<ActiveTab, string> = {
   esurvey: 'E-Survey Pembelajaran FIMA Learning ID — Ponpes Ar-Robbani Wanasaba',
   glosarium: 'Glosarium Istilah Matematika & Fisika A–Z — FIMA Learning ID',
   donasi: 'Donasi Pendidikan Sukarela OVO / QRIS — FIMA Learning ID',
+  komputer: 'Komputer Dasar, Office Word, Excel, PowerPoint & Mengetik 10 Jari — FIMA Learning ID',
   forum: 'Forum Foto & Video Terpisah Santriwan & Santriwati — FIMA Learning ID',
   login: 'Menu Login Peserta & Guru — FIMA Learning ID',
   pengguna: 'Profil Pengguna & Evaluasi Materi Guru — FIMA Learning ID',
@@ -351,7 +355,8 @@ function getInitialTabFromUrl(): ActiveTab {
   useEffect(() => {
     let active = true;
     const track = async () => {
-      await recordVisitorPageStat(activeTab as VisitorPageKey, !isOffline);
+      if (activeTab === 'komputer') return;
+    await recordVisitorPageStat(activeTab as VisitorPageKey, !isOffline);
       if (activeVisitorName) {
         await recordNamedVisitorVisit(
           activeVisitorName,
@@ -641,6 +646,7 @@ function getInitialTabFromUrl(): ActiveTab {
     { id: 'materi', label: 'Materi' },
     { id: 'relasi', label: 'Relasi Nyata' },
     { id: 'simulasi', label: 'Simulasi' },
+    { id: 'komputer', label: 'Komputer' },
     { id: 'forum', label: 'Forum' },
     { id: 'analitik', label: 'Analitik' },
     { id: 'peringkat', label: 'Peringkat' },
@@ -1702,6 +1708,8 @@ function getInitialTabFromUrl(): ActiveTab {
             }
             isOffline={isOffline}
           />
+        ) : activeTab === 'komputer' ? (
+          <ComputerOfficeView />
         ) : activeTab === 'forum' ? (
           <SantriMediaForumView
             currentUser={currentUser}
